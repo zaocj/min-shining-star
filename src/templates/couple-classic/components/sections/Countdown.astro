@@ -8,7 +8,7 @@ const { invitation } = Astro.props as { invitation: TemplateView };
 ---
 <section class="relative overflow-hidden bg-gradient-to-b from-primary-dark via-primary to-primary-dark py-24 sm:py-28">
   <FallingPetals />
-  <img src="https://image.minvitation.site/assets/double-happiness-bg.webp" alt="" aria-hidden="true" class="pointer-events-none absolute -right-24 -top-24 w-96 opacity-[0.06] brightness-0 invert" />
+  <img src="/artwork/couple-classic/double-happiness-bg.webp" alt="" aria-hidden="true" class="pointer-events-none absolute -right-24 -top-24 w-96 opacity-[0.06] brightness-0 invert" />
   <div class="relative mx-auto max-w-3xl px-6">
     {invitation.data.templateOptions.showCountdown && <>
       <SectionHeading title="婚礼倒计时" dark />

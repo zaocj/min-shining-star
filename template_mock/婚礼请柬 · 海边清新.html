@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>海边清新 · 婚礼请柬</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f4fafc; --card:#ffffff; --sand:#f1e3c8; --sand2:#e6d2aa;
+  --sea:#5aa9c9; --deep:#2b6e8f; --ink:#1f4b63; --muted:#5f8294; --line:#cfe4ec; --shell:#f2c9b8;
+  --serif:"Noto Serif SC","Songti SC","STSong",serif; --en:"Cormorant Garamond",Georgia,serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){color-scheme:dark;--bg:#0e2230;--card:#15303f;--sand:#3a3426;--sand2:#4a4130;--sea:#6bb8d6;--deep:#8cd0e8;--ink:#e6f3f8;--muted:#9bbccb;--line:#27495b;--shell:#d9a995}
+}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e2230;--card:#15303f;--sand:#3a3426;--sand2:#4a4130;--sea:#6bb8d6;--deep:#8cd0e8;--ink:#e6f3f8;--muted:#9bbccb;--line:#27495b;--shell:#d9a995}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font-family:var(--serif);line-height:1.8;-webkit-font-smoothing:antialiased}
+body.locked{overflow:hidden;height:100vh}
+.wrap{max-width:480px;margin:0 auto}
+section{padding:64px 28px;text-align:center;position:relative}
+h2{font-weight:600;font-size:22px;letter-spacing:.3em;color:var(--deep);margin-bottom:6px}
+.en{font-family:var(--en);font-style:italic;color:var(--sea);font-size:18px;display:block;margin-bottom:26px}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s ease}
+.rv.in{opacity:1;transform:none}
+
+/* cover */
+#cover{position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,#bfe3f0 0%,#e9f5f8 55%,var(--sand) 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer;
+  transition:transform 1.2s cubic-bezier(.7,0,.2,1);will-change:transform;color:#1f4b63;text-align:center}
+#cover.open{transform:translateY(-104%);pointer-events:none}
+#cover .shell{width:110px;height:110px;transition:transform .6s ease,opacity .6s ease;animation:bob 3s ease-in-out infinite}
+#cover.open .shell{transform:scale(.6);opacity:0}
+@keyframes bob{50%{transform:translateY(-8px)}}
+#cover .names{font-size:26px;letter-spacing:.35em;padding-left:.35em}
+#cover .tap{font-family:var(--en);font-style:italic;font-size:18px;letter-spacing:.08em;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.wave{position:absolute;left:0;bottom:-1px;width:200%;height:90px;animation:drift 9s linear infinite;will-change:transform}
+.wave.b{height:70px;animation-duration:13s;animation-direction:reverse;opacity:.6}
+@keyframes drift{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.wave,#cover .shell,#cover .tap{animation:none}}
+
+/* hero */
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  background:linear-gradient(180deg,#cfe9f3 0%,var(--bg) 70%);padding-bottom:120px;overflow:hidden}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #hero{background:linear-gradient(180deg,#17394b 0%,var(--bg) 70%)}}
+#hero .small{font-family:var(--en);font-style:italic;font-size:20px;color:var(--sea)}
+#hero h1{font-weight:600;font-size:40px;letter-spacing:.2em;margin:14px 0 8px;color:var(--ink)}
+#hero h1 i{font-style:normal;color:var(--shell);font-size:26px;margin:0 6px}
+#hero .date{font-size:16px;letter-spacing:.25em;color:var(--muted)}
+#hero .scroll{position:absolute;bottom:130px;font-size:12px;color:var(--muted);letter-spacing:.3em}
+#hero .wave{height:100px}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 22px;box-shadow:0 10px 30px rgba(43,110,143,.08)}
+.invite p{font-size:16px;margin-bottom:10px}
+.sand{background:var(--sand)}
+.sand .card{background:transparent;border-color:var(--sand2);box-shadow:none}
+
+/* countdown */
+.cd{display:flex;gap:10px;justify-content:center}
+.cd div{flex:1;max-width:76px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 0}
+.cd b{display:block;font-size:28px;font-weight:600;color:var(--deep);font-variant-numeric:tabular-nums}
+.cd span{font-size:12px;color:var(--muted);letter-spacing:.2em}
+
+/* photos */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.ph{border-radius:18px;overflow:hidden;aspect-ratio:3/4;display:flex;align-items:flex-end;justify-content:center;position:relative}
+.ph:nth-child(3n+1){aspect-ratio:3/3.6}
+.ph svg{width:55%;height:auto;margin-bottom:34%}
+.ph em{position:absolute;bottom:10px;font-style:normal;font-size:12px;letter-spacing:.2em;color:var(--ink);opacity:.7}
+.p1{background:linear-gradient(#cfe9f3,#9fd0e3)}.p2{background:linear-gradient(#f6ecd6,#e6d2aa)}
+.p3{background:linear-gradient(#e9f5f8,#bfe3f0)}.p4{background:linear-gradient(#f8e3d9,#f1e3c8)}
+.p5{background:linear-gradient(#bfe3f0,#7fbcd6)}.p6{background:linear-gradient(#fff,#e6d2aa)}
+.ph{color:var(--deep)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .p1,:root:not([data-theme="light"]) .p3,:root:not([data-theme="light"]) .p5{background:linear-gradient(#1c4358,#255a74)}:root:not([data-theme="light"]) .p2,:root:not([data-theme="light"]) .p4,:root:not([data-theme="light"]) .p6{background:linear-gradient(#4a4130,#3a3426)}}
+.note{font-size:12px;color:var(--muted);margin-top:14px}
+
+/* info + timeline */
+.info h3{font-size:20px;margin:4px 0}
+.info p{color:var(--muted);font-size:14px}
+.btn{display:inline-block;margin-top:16px;padding:10px 26px;border-radius:99px;border:1px solid var(--sea);color:var(--deep);background:transparent;font:inherit;font-size:14px;letter-spacing:.2em;text-decoration:none;cursor:pointer}
+.btn.fill{background:var(--sea);color:#fff;border-color:var(--sea)}
+.tl{text-align:left;position:relative;margin:0 auto;max-width:300px;padding-left:28px}
+.tl:before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl div{position:relative;margin-bottom:22px}
+.tl div:before{content:"";position:absolute;left:-26px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--sea)}
+.tl b{font-family:var(--en);font-style:italic;font-size:20px;color:var(--sea);font-weight:500;margin-right:10px}
+.tl span{font-size:16px}.tl p{font-size:13px;color:var(--muted)}
+
+/* rsvp */
+.f{text-align:left;display:grid;gap:14px}
+.f label{font-size:13px;color:var(--muted);letter-spacing:.15em}
+.f input,.f textarea{width:100%;margin-top:4px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+.seg{display:flex;gap:10px;margin-top:4px}
+.seg button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.seg button.on{background:var(--sea);border-color:var(--sea);color:#fff}
+#thanks{display:none;padding:20px 0;color:var(--deep)}
+footer{padding:40px 20px 90px;text-align:center;font-family:var(--en);font-style:italic;color:var(--sea);font-size:18px}
+</style>
+</head>
+<body class="locked">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="shell" viewBox="0 0 100 100"><path d="M50 12C26 12 10 34 12 58c1 14 14 26 38 28 24-2 37-14 38-28 2-24-14-46-38-46Z" fill="#f2c9b8" stroke="#2b6e8f" stroke-width="3"/><path d="M50 14v72M50 86C36 74 24 50 22 30M50 86c14-12 26-36 28-56M50 86C42 70 38 44 38 20M50 86c8-16 12-42 12-66" fill="none" stroke="#2b6e8f" stroke-width="2.5"/><rect x="38" y="84" width="24" height="9" rx="3" fill="#f2c9b8" stroke="#2b6e8f" stroke-width="3"/></symbol>
+    <symbol id="star" viewBox="0 0 100 100"><path d="M50 8l11 30 31 2-24 20 8 31-26-17-26 17 8-31L8 40l31-2Z" fill="#f2c9b8" stroke="#2b6e8f" stroke-width="3" stroke-linejoin="round"/></symbol>
+    <symbol id="boat" viewBox="0 0 100 100"><path d="M48 12v50H20Z" fill="#fff" stroke="#2b6e8f" stroke-width="3" stroke-linejoin="round"/><path d="M54 24v38h24Z" fill="#cfe9f3" stroke="#2b6e8f" stroke-width="3" stroke-linejoin="round"/><path d="M12 68h76l-12 16H24Z" fill="#f1e3c8" stroke="#2b6e8f" stroke-width="3" stroke-linejoin="round"/></symbol>
+    <symbol id="sun" viewBox="0 0 100 100"><circle cx="50" cy="50" r="18" fill="#f6ecd6" stroke="#2b6e8f" stroke-width="3"/><path d="M50 12v12M50 76v12M12 50h12M76 50h12M23 23l8 8M69 69l8 8M77 23l-8 8M31 69l-8 8" stroke="#2b6e8f" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="wv" viewBox="0 0 100 100"><path d="M6 40q11-14 22 0t22 0 22 0 22 0M6 60q11-14 22 0t22 0 22 0 22 0M6 80q11-14 22 0t22 0 22 0 22 0" fill="none" stroke="#2b6e8f" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="heart" viewBox="0 0 100 100"><path d="M50 84C14 58 12 30 32 24c10-3 16 3 18 10 2-7 8-13 18-10 20 6 18 34-18 60Z" fill="#f2c9b8" stroke="#2b6e8f" stroke-width="3" stroke-linejoin="round"/></symbol>
+    <symbol id="w" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 60Q180 0 360 60T720 60T1080 60T1440 60V120H0Z"/></symbol>
+  </defs>
+</svg>
+
+<div id="cover" role="button" tabindex="0" aria-label="轻触开启请柬">
+  <svg class="shell"><use href="#shell"/></svg>
+  <div class="names">林舟 &amp; 苏蔚</div>
+  <div class="tap">tap to open</div>
+  <svg class="wave b" viewBox="0 0 1440 120" preserveAspectRatio="none" style="fill:#7fbcd6"><use href="#w"/></svg>
+  <svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none" style="fill:#f4fafc"><use href="#w"/></svg>
+</div>
+
+<div class="wrap">
+  <section id="hero">
+    <div class="small">We’re getting married</div>
+    <h1>林舟<i>&amp;</i>苏蔚</h1>
+    <div class="date">2027 · 05 · 22</div>
+    <div class="scroll">向下滑动 ↓</div>
+    <svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none" style="fill:var(--sand);opacity:.8;bottom:0"><use href="#w"/></svg>
+  </section>
+
+  <section class="sand invite">
+    <h2 class="rv">诚挚邀请</h2><span class="en rv">Invitation</span>
+    <div class="card rv">
+      <p>遇见你，像遇见一整片温柔的海。</p>
+      <p>潮汐会涨落，而我们愿意<br>把往后的每一天，都过成海边的晴天。</p>
+      <p>诚邀您来见证我们的婚礼，<br>与我们一同分享这份喜悦。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="rv">距离婚礼</h2><span class="en rv">Countdown</span>
+    <div class="cd rv"><div><b id="d">--</b><span>天</span></div><div><b id="h">--</b><span>时</span></div><div><b id="m">--</b><span>分</span></div><div><b id="s">--</b><span>秒</span></div></div>
+  </section>
+
+  <section class="sand">
+    <h2 class="rv">我们的时光</h2><span class="en rv">Gallery</span>
+    <div class="grid rv">
+      <div class="ph p1"><svg><use href="#sun"/></svg><em>初遇</em></div>
+      <div class="ph p2"><svg><use href="#shell"/></svg><em>相知</em></div>
+      <div class="ph p3"><svg><use href="#boat"/></svg><em>同行</em></div>
+      <div class="ph p4"><svg><use href="#star"/></svg><em>旅途</em></div>
+      <div class="ph p5"><svg><use href="#wv"/></svg><em>求婚</em></div>
+      <div class="ph p6"><svg><use href="#heart"/></svg><em>此刻</em></div>
+    </div>
+    <p class="note">插画为占位，可替换为你们的照片</p>
+  </section>
+
+  <section class="info">
+    <h2 class="rv">时间与地点</h2><span class="en rv">When &amp; Where</span>
+    <div class="card rv">
+      <p>2027 年 5 月 22 日 · 星期六</p>
+      <h3>上午 11:00 迎宾</h3>
+      <p style="margin-top:14px">海岸花园酒店 · 海景草坪</p>
+      <p>滨海大道 88 号</p>
+      <a class="btn" href="#rsvp">我会到场</a>
+    </div>
+  </section>
+
+  <section class="sand">
+    <h2 class="rv">当天流程</h2><span class="en rv">Schedule</span>
+    <div class="tl rv">
+      <div><b>11:00</b><span>宾客签到</span><p>沙滩茶歇，拍照留念</p></div>
+      <div><b>11:40</b><span>婚礼仪式</span><p>海风里，说出我愿意</p></div>
+      <div><b>12:30</b><span>婚宴开席</span><p>海鲜盛宴与祝福</p></div>
+      <div><b>15:00</b><span>日落派对</span><p>赤脚、音乐与浪花</p></div>
+    </div>
+  </section>
+
+  <section id="rsvp">
+    <h2 class="rv">回执</h2><span class="en rv">RSVP</span>
+    <div class="card rv">
+      <div class="f" id="form">
+        <div><label>姓名</label><input id="nm" placeholder="请输入您的姓名"></div>
+        <div><label>是否出席</label><div class="seg"><button data-v="出席" class="on">欣然赴约</button><button data-v="不便出席">遗憾缺席</button></div></div>
+        <div><label>出席人数</label><input id="n" type="number" min="1" max="10" value="1"></div>
+        <div><label>想对我们说</label><textarea id="msg" rows="3" placeholder="写下你的祝福"></textarea></div>
+        <button class="btn fill" id="send">提交回执</button>
+      </div>
+      <div id="thanks">谢谢你，期待在海边见面 🐚</div>
+    </div>
+  </section>
+  <footer>Forever &amp; always</footer>
+</div>
+
+<script>
+(function(){
+  var cover=document.getElementById('cover');
+  function open(){
+    if(cover.classList.contains('open'))return;
+    cover.classList.add('open');
+    setTimeout(function(){document.body.classList.remove('locked');cover.style.display='none';},1300);
+  }
+  cover.addEventListener('click',open);
+  cover.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')open();});
+
+  var target=new Date(2027,4,22,11,0,0).getTime();
+  function pad(x){return x<10?'0'+x:''+x;}
+  function tick(){
+    var t=Math.max(0,target-Date.now()),s=Math.floor(t/1000);
+    document.getElementById('d').textContent=Math.floor(s/86400);
+    document.getElementById('h').textContent=pad(Math.floor(s%86400/3600));
+    document.getElementById('m').textContent=pad(Math.floor(s%3600/60));
+    document.getElementById('s').textContent=pad(s%60);
+  }
+  tick();setInterval(tick,1000);
+
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.15});
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
+
+  var val='出席';
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.seg button').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');val=b.dataset.v;
+    });
+  });
+  document.getElementById('send').addEventListener('click',function(){
+    var name=document.getElementById('nm').value.trim();
+    if(!name){document.getElementById('nm').focus();return;}
+    try{localStorage.setItem('rsvp',JSON.stringify({name:name,v:val,n:document.getElementById('n').value,msg:document.getElementById('msg').value}));}catch(e){}
+    document.getElementById('form').style.display='none';
+    document.getElementById('thanks').style.display='block';
+  });
+})();
+</script>
+</body>
+</html>

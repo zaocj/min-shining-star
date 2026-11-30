@@ -1,0 +1,86 @@
+---
+import { SITE_URL } from 'astro:env/server';
+import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../../components/platform/SiteHeader.astro';
+import InvitationEditor from '../../components/editor/InvitationEditor';
+import { canManageInvitation } from '../../lib/auth/draft-session';
+import { editorStateFromRecord } from '../../lib/content/editor-schema';
+import { findInvitationById } from '../../lib/repositories/invitations';
+import { getActiveUploadStorageMode } from '../../lib/services/uploads';
+import { DEFAULT_MUSIC, listTemplates } from '../../templates/manifest';
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const rawId = Astro.params.id ?? '';
+const id = /^\d+$/.test(rawId) ? Number(rawId) : null;
+const row = id ? findInvitationById(id) : null;
+const allowed = row ? canManageInvitation(Astro.cookies, row) : false;
+
+let initialState: ReturnType<typeof editorStateFromRecord> | null = null;
+let loadError = false;
+if (row && allowed) {
+  try {
+    initialState = editorStateFromRecord(row);
+  } catch (error) {
+    console.error('[editor] Failed to load invitation record:', id, error);
+    loadError = true;
+  }
+}
+
+if (!row) {
+  Astro.response.status = 404;
+} else if (!allowed) {
+  Astro.response.status = 403;
+} else if (loadError) {
+  Astro.response.status = 500;
+}
+
+const templatesInfo = listTemplates().map((t) => ({
+  key: t.key,
+  name: t.name,
+  subtitle: t.subtitle,
+  category: t.category,
+  themeColor: t.themeColor,
+  audiences: t.audiences,
+  showCalendar: t.showCalendar,
+}));
+const siteOrigin = SITE_URL.replace(/\/$/, '');
+const uploadStorageMode = getActiveUploadStorageMode();
+---
+
+<Layout title={initialState ? `编辑请柬 · ${initialState.content.groom.name} & ${initialState.content.bride.name}` : '编辑请柬 · 拾光喜帖'} noindex>
+  {initialState ? (
+    <InvitationEditor
+      initialState={initialState}
+      templates={templatesInfo}
+      siteOrigin={siteOrigin}
+      defaultMusicUrl={DEFAULT_MUSIC}
+      uploadStorageMode={uploadStorageMode}
+      client:load
+    />
+  ) : (
+    <div class="flex min-h-svh flex-col bg-[#faf7f2] text-[#2f2a26]">
+      <SiteHeader active="editor" />
+      <main class="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-6 text-center">
+        <h1 class="font-serif-sc text-2xl font-semibold">
+          {!row ? '未找到该请柬' : !allowed ? '无权编辑此请柬' : '草稿数据读取失败'}
+        </h1>
+        <p class="mt-2 text-sm text-[#6c5e54]">
+          {!row
+            ? '该请柬可能已被删除或链接有误。'
+            : !allowed
+              ? '请使用创建该请柬时的浏览器继续编辑，或前往首页挑选模板并新建一份。'
+              : '请稍后重试或重新创建请柬。'}
+        </p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <a href="/dashboard" class="rounded-full border border-[#dfd3c6] bg-white px-5 py-2.5 text-sm font-medium text-[#2f2a26] hover:bg-[#f5eee6]">
+            我的请柬
+          </a>
+          <a href="/#collection" class="rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-cream hover:bg-primary-dark">
+            挑选请柬模板
+          </a>
+        </div>
+      </main>
+    </div>
+  )}
+</Layout>

@@ -1,0 +1,118 @@
+---
+import { AUDIENCE_LABELS, type TemplateMeta } from '../../templates/manifest';
+
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  cover?: ImageMetadata;
+  hidden?: boolean;
+  template: TemplateMeta;
+}
+
+const { template, cover, hidden } = Astro.props;
+const defaultAudience = template.audiences[0];
+---
+
+<article
+  class="template-card group flex flex-col overflow-hidden rounded-2xl border border-[#e8dfd5] bg-white shadow-[0_8px_28px_rgba(47,42,38,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-[#d9c7b6] hover:shadow-[0_16px_40px_rgba(47,42,38,0.1)]"
+  hidden={hidden}
+  data-category={template.category}
+  data-audiences={template.audiences.join(',')}
+>
+  {/* 手机比例视觉封面卡片 */}
+  <a
+    href={`/templates/${template.key}`}
+    class="relative block aspect-[4/5] overflow-hidden"
+    style={`background-color: ${template.themeColor};`}
+    aria-label={`预览 ${template.name}`}
+  >
+    {cover ? (
+      <img
+        src={cover.src} width={cover.width} height={cover.height}
+        alt={`${template.name} 示例封面`} loading="lazy" decoding="async"
+        class="h-full w-full bg-[#f5eee6] object-contain py-3"
+      />
+    ) : (
+      <>
+        <img
+          src={template.previewCover}
+          alt={`${template.name} 示例封面`}
+          loading="lazy"
+          decoding="async"
+          class="h-full w-full object-cover opacity-80 transition-transform duration-500 group-hover:scale-105"
+        />
+        <div
+          class="absolute inset-0"
+          style={`background: linear-gradient(180deg, ${template.themeColor}66 0%, ${template.themeColor}22 40%, ${template.themeColor}e6 100%);`}
+        />
+
+        {/* 顶部风格标签与主题色点 */}
+        <div class="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
+          <span class="rounded-full border border-white/25 bg-black/25 px-3 py-1 text-xs tracking-wider text-white backdrop-blur-sm">
+            {template.category}
+          </span>
+          <span
+            class="h-4 w-4 rounded-full border-2 border-white/80 shadow-sm"
+            style={`background-color: ${template.themeColor};`}
+            title={`主题色 ${template.themeColor}`}
+          />
+        </div>
+
+        {/* 底部微型请柬排版预览 */}
+        <div class="absolute inset-x-5 bottom-5 text-center text-white">
+          <p class="text-[11px] tracking-[0.35em] text-white/80">{template.subtitle}</p>
+          <p class="mt-2 font-calligraphy text-3xl tracking-wider text-[#fefbf4] drop-shadow-sm">
+            林屿 <span style={`color: ${template.accentColor};`}>&amp;</span> 苏念安
+          </p>
+          <p class="mt-1.5 text-xs tracking-[0.22em] text-white/75">2027.05.20 · 婚礼邀请函</p>
+          <div class="mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3.5 py-1 text-xs text-white opacity-95 backdrop-blur-sm transition-colors group-hover:bg-white/25">
+            点击沉浸预览
+          </div>
+        </div>
+      </>
+    )}
+  </a>
+
+  {/* 模板信息与操作 */}
+  <div class="flex flex-1 flex-col p-5">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <h3 class="font-serif-sc text-lg font-semibold text-[#2f2a26]">{template.name}</h3>
+        <div class="mt-1.5 flex flex-wrap gap-1.5">
+          {template.audiences.map((aud) => (
+            <span class="rounded-md bg-[#f5eee6] px-2 py-0.5 text-[11px] font-medium text-[#7a5c47]">
+              {AUDIENCE_LABELS[aud]}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <p class="mt-3 line-clamp-2 text-sm leading-relaxed text-[#6c5e54]">
+      {template.description}
+    </p>
+
+    <div class="mt-4 flex flex-wrap gap-1.5">
+      {template.tags.map((tag) => (
+        <span class="rounded-full border border-[#ece3d9] bg-[#fcfaf7] px-2.5 py-0.5 text-[11px] text-[#7c6d61]">
+          {tag}
+        </span>
+      ))}
+    </div>
+
+    <div class="mt-5 grid grid-cols-2 gap-2.5 pt-2">
+      <a
+        href={`/templates/${template.key}`}
+        class="inline-flex items-center justify-center rounded-xl border border-[#dfd3c6] bg-[#faf7f2] px-3 py-2.5 text-sm font-medium text-[#2f2a26] transition-colors hover:border-[#c9b7a4] hover:bg-[#f2ebe2]"
+      >
+        预览模板
+      </a>
+      <a
+        href={`/editor/new?template=${template.key}&audience=${defaultAudience}`}
+        class="inline-flex items-center justify-center rounded-xl bg-primary px-3 py-2.5 text-sm font-medium text-cream shadow-sm shadow-primary/20 transition-colors hover:bg-primary-dark"
+      >
+        使用此模板
+      </a>
+    </div>
+  </div>
+</article>

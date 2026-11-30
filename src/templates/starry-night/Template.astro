@@ -1,0 +1,154 @@
+---
+import type { InvitationData } from '../../lib/content/invitation-schema';
+import { templateView } from '../../lib/content/template-view';
+import InvitationFrame from '../../components/shared/InvitationFrame.astro';
+import CountdownTimer from '../../components/shared/CountdownTimer';
+import Icon from '../../components/shared/Icon.astro';
+import StarryCover from './components/StarryCover';
+import './theme.css';
+
+const { data } = Astro.props as { data: InvitationData };
+const invitation = templateView(data);
+const navUrl = `https://uri.amap.com/search?keyword=${encodeURIComponent(invitation.amap.keyword)}&city=${encodeURIComponent(invitation.amap.city)}&callnative=1`;
+---
+
+<InvitationFrame data={data} theme="starry-theme">
+  {data.templateOptions.opening === 'envelope' && (
+    <StarryCover slot="cover" people={data.people} client:load />
+  )}
+
+  <div class="sn-stars" aria-hidden="true">
+    <i class="sn-meteor" />
+  </div>
+
+  <div class="sn-wrap">
+    {/* Hero */}
+    <section class="sn-section sn-hero">
+      <svg class="sn-moon" viewBox="0 0 100 100" aria-hidden="true" data-entrance="">
+        <defs>
+          <linearGradient id="sn-mg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fbeebb" />
+            <stop offset="100%" stop-color="#d4af5a" />
+          </linearGradient>
+        </defs>
+        <path d="M62 10A40 40 0 1 0 90 66 32 32 0 0 1 62 10Z" fill="url(#sn-mg)" />
+        <path d="M80 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#fbeebb" />
+      </svg>
+
+      <div class="sn-e1" data-entrance="">WE&apos;RE GETTING MARRIED</div>
+      <div class="sn-hero-cover" data-entrance="">
+        <img src={invitation.cover.url} alt={invitation.cover.alt} width={invitation.cover.width} height={invitation.cover.height} fetchpriority="high" />
+      </div>
+      <h1 class="sn-gt" data-entrance="">
+        {invitation.groom.name}<i>&amp;</i>{invitation.bride.name}
+      </h1>
+      <div class="sn-dv" data-entrance=""><i /></div>
+      <div class="sn-dt" data-entrance="">{invitation.dateText}</div>
+      <div class="sn-sb" data-entrance="">
+        {[invitation.weekdayText, invitation.lunarText].filter(Boolean).join(' · ')}
+      </div>
+      <a class="sn-sc" href="#sn-invite">向下滑动 ↓</a>
+    </section>
+
+    {/* 诚挚邀请 */}
+    <section class="sn-section" id="sn-invite">
+      <h2 class="sn-heading" data-reveal="">诚挚邀请</h2>
+      <div class="sn-en" data-reveal="">INVITATION</div>
+      <div class="sn-dv" data-reveal=""><i /></div>
+      <div class="sn-card" data-reveal="">
+        {invitation.announcement.map((line) => <p>{line}</p>)}
+        {invitation.inviteLines.map((line) => <p class="whitespace-pre-line">{line}</p>)}
+        <div class="sn-sg">{invitation.groom.name} &amp; {invitation.bride.name} · FOREVER</div>
+      </div>
+    </section>
+
+    {/* 倒计时 */}
+    {data.templateOptions.showCountdown && (
+      <section class="sn-section">
+        <h2 class="sn-heading" data-reveal="">{invitation.countdownPrefix}</h2>
+        <div class="sn-en" data-reveal="">COUNTDOWN</div>
+        <div class="sn-dv" data-reveal=""><i /></div>
+        <div data-reveal="">
+          <CountdownTimer
+            at={invitation.date}
+            initialNow={Date.now()}
+            prefix={invitation.countdownPrefix}
+            done={invitation.countdownDone}
+            theme="minimal"
+            client:visible
+          />
+        </div>
+      </section>
+    )}
+
+    {/* 星光相册 */}
+    {data.gallery.length > 0 && (
+      <section class="sn-section" aria-label="婚礼相册">
+        <h2 class="sn-heading" data-reveal="">星光相册</h2>
+        <div class="sn-en" data-reveal="">OUR CONSTELLATIONS</div>
+        <div class="sn-dv" data-reveal=""><i /></div>
+        <div class="sn-gr" data-reveal="">
+          {data.gallery.map((photo, index) => (
+            <figure class="sn-fm">
+              <div class="sn-pic">
+                <img src={photo.url} alt={photo.alt} loading="lazy" decoding="async" />
+              </div>
+              <em>{photo.alt || `STAR 0${index + 1}`}</em>
+            </figure>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {/* 时间与地点 */}
+    <section class="sn-section">
+      <h2 class="sn-heading" data-reveal="">时间与地点</h2>
+      <div class="sn-en" data-reveal="">WHEN &amp; WHERE</div>
+      <div class="sn-dv" data-reveal=""><i /></div>
+      <div class="sn-card" data-reveal="">
+        <p class="sn-muted">{invitation.dateText} · {invitation.weekdayText}</p>
+        <h3 class="sn-info-time">{invitation.banquet.reception} 入场 · {invitation.banquet.time} 开席</h3>
+        <p style="margin-top:12px;color:var(--sn-text);font-weight:400">{invitation.banquet.venue}</p>
+        <p class="sn-muted">{invitation.banquet.address}</p>
+        <a class="sn-btn" href={navUrl} target="_blank" rel="noreferrer">
+          <Icon name="Navigation" size={16} aria-hidden="true" />
+          高德地图导航
+        </a>
+      </div>
+    </section>
+
+    {/* 星轨时刻表 */}
+    <section class="sn-section">
+      <h2 class="sn-heading" data-reveal="">星轨时刻表</h2>
+      <div class="sn-en" data-reveal="">SCHEDULE</div>
+      <div class="sn-dv" data-reveal=""><i /></div>
+      <div class="sn-tl" data-reveal="">
+        {data.events.map((event) => (
+          <div class="sn-tl-item">
+            <b>{event.startsText}</b>
+            <span>{event.title}</span>
+            <p>{event.note || event.venue}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    {/* 致谢 */}
+    <section class="sn-section">
+      <h2 class="sn-heading" data-reveal="">{invitation.thanks.title}</h2>
+      <div class="sn-en" data-reveal="">WITH LOVE</div>
+      <div class="sn-dv" data-reveal=""><i /></div>
+      <div class="sn-card" data-reveal="">
+        <p class="whitespace-pre-line">{invitation.thanks.message}</p>
+      </div>
+    </section>
+
+    <footer class="sn-footer">
+      <div>UNDER THE SAME STARS</div>
+      <div class="sn-legal">
+        <span>© {invitation.date.slice(0, 4)} {invitation.icp?.owner ?? `${invitation.groom.name} & ${invitation.bride.name}`} · 婚礼请柬</span>
+        {invitation.icp && <a href={invitation.icp.href} target="_blank" rel="noopener noreferrer nofollow">{invitation.icp.number}</a>}
+      </div>
+    </footer>
+  </div>
+</InvitationFrame>

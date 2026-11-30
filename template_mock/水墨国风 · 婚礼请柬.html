@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>水墨国风 · 婚礼请柬</title>
+<link href="https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&family=Noto+Serif+SC:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#f4efe3; --paper2:#ece5d2; --ink:#201e1b; --soft:#8a8578; --line:#d3cab4; --red:#c23a2b;
+  --brush:"Zhi Mang Xing","STXingkai","KaiTi",cursive; --serif:"Noto Serif SC","Songti SC","STSong",serif;
+  --tex:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){color-scheme:dark;--paper:#1c1b19;--paper2:#262420;--ink:#e9e4d6;--soft:#97927f;--line:#3d3a33;--red:#d9503f}
+}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#1c1b19;--paper2:#262420;--ink:#e9e4d6;--soft:#97927f;--line:#3d3a33;--red:#d9503f}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--paper) var(--tex);color:var(--ink);font-family:var(--serif);font-weight:300;line-height:1.9;-webkit-font-smoothing:antialiased}
+body.locked{overflow:hidden;height:100vh}
+.wrap{max-width:480px;margin:0 auto;overflow-x:hidden}
+section{padding:70px 26px;text-align:center;position:relative}
+h2{font-weight:600;font-size:22px;letter-spacing:.4em;padding-left:.4em}
+.bs{width:96px;height:6px;margin:6px auto 26px;border-radius:50%;background:linear-gradient(90deg,transparent,var(--ink) 25%,var(--ink) 70%,transparent);opacity:.7}
+.rv{opacity:0;transform:translateY(18px);transition:opacity 1s ease,transform 1s ease}
+.rv.in{opacity:1;transform:none}
+.seal{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;background:var(--red);color:var(--paper);font-family:var(--serif);font-weight:600;font-size:19px;line-height:1;border-radius:3px;transform:rotate(-3deg);box-shadow:inset 0 0 0 1px var(--red),inset 0 0 0 2.5px var(--paper) }
+
+/* cover: moon gate + mist */
+#cover{position:fixed;inset:0;z-index:50;cursor:pointer;background:var(--paper);overflow:hidden;transition:opacity 1.1s ease}
+#cover.out{opacity:0;pointer-events:none}
+.v{position:absolute;inset:0;background:linear-gradient(var(--paper2),var(--paper) 70%);overflow:hidden}
+.v-sun{position:absolute;right:30%;top:36%;width:46px;height:46px;border-radius:50%;background:var(--red);opacity:.92}
+.v-mt{position:absolute;left:0;right:0;bottom:0;width:100%;height:50%;transform-origin:50% 100%;transform:scale(1.12);transition:transform 4.2s cubic-bezier(.2,.6,.2,1)}
+#cover.lit .v-mt{transform:none}
+.v-nm{position:absolute;left:0;right:0;top:14%;text-align:center;font-family:var(--brush);font-size:56px;line-height:1.25;letter-spacing:.06em;opacity:0;filter:blur(6px)}
+.v-nm span{display:block;font-family:var(--serif);font-size:12px;letter-spacing:.6em;padding-left:.6em;color:var(--soft);margin-bottom:4px}
+.v-nm i{font-style:normal;font-family:var(--serif);font-size:18px;color:var(--red);margin:0 .4em;vertical-align:.5em}
+.v-in{position:absolute;left:24px;top:27%;display:flex;flex-direction:row-reverse;gap:6px;opacity:0}
+.v-in div{writing-mode:vertical-rl;font-size:12px;letter-spacing:.35em;color:var(--soft)}
+.v-seal{position:absolute;left:25px;top:calc(27% + 152px);opacity:0}
+.fog{position:absolute;inset:0;background:linear-gradient(var(--paper),var(--paper2));opacity:.88;transition:opacity 2.2s ease .2s}
+.mw{position:absolute;left:-20%;width:140%;height:34%;transition:transform 2.6s cubic-bezier(.4,0,.3,1),opacity 2.2s ease}
+.mw .m{display:block;width:100%;height:100%;background:radial-gradient(ellipse closest-side,var(--paper) 0,var(--paper) 30%,transparent 100%);animation:cdr 9s ease-in-out infinite alternate}
+.mw.a{top:24%}.mw.b{top:44%}.mw.c{top:60%}
+.mw.b .m{animation-direction:alternate-reverse;animation-duration:12s}
+@keyframes cdr{to{transform:translateX(8%)}}
+#cover.lit .fog{opacity:0}
+#cover.lit .mw.a{transform:translateX(-60%);opacity:0}
+#cover.lit .mw.b{transform:translateX(60%);opacity:0}
+#cover.lit .mw.c{transform:translateX(-50%);opacity:0}
+.gate{position:absolute;inset:-12%;z-index:4;transform-origin:50% 47%;will-change:transform;
+  background:radial-gradient(circle at 50% 47%,transparent 0,transparent calc(33vmin - 1px),var(--paper2) 33vmin);transition:transform 2.4s cubic-bezier(.7,0,.25,1) .9s}
+#cover.lit .gate{transform:scale(5)}
+.ring{position:absolute;left:50%;top:47%;width:66vmin;height:66vmin;margin:-33vmin 0 0 -33vmin;border-radius:50%;border:5px solid rgba(70,60,50,.8);box-shadow:inset 0 0 26px rgba(40,30,20,.4),0 0 20px rgba(40,30,20,.3)}
+.roof{position:absolute;left:0;right:0;top:15%;height:26px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 2px,transparent 2px 12px),linear-gradient(#3c3934,#5a554d);box-shadow:0 8px 14px rgba(40,30,20,.2)}
+.br{position:absolute;right:5%;top:19%;width:128px;height:96px;overflow:visible}
+.br path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.br circle{fill:var(--red)}
+#cover.lit .v-nm{animation:ink 1.5s ease 2.6s forwards}
+#cover.lit .v-in{animation:fi 1.2s ease 3.2s forwards}
+#cover.lit .v-seal{animation:stamp .55s cubic-bezier(.3,1.5,.5,1) 3.6s forwards}
+@keyframes ink{to{opacity:1;filter:blur(0)}}
+@keyframes fi{to{opacity:1}}
+@keyframes stamp{from{opacity:0;transform:scale(1.8) rotate(-12deg)}to{opacity:1;transform:rotate(-3deg)}}
+.hint{position:absolute;z-index:5;left:0;right:0;bottom:7%;text-align:center;font-size:14px;letter-spacing:.5em;padding-left:.5em;color:var(--soft);animation:pl 2.6s ease-in-out infinite;transition:opacity .3s}
+.hint small{display:block;font-size:11px;letter-spacing:.3em;margin-top:2px}
+@keyframes pl{50%{opacity:.4}}
+#cover.lit .hint{opacity:0;animation:none}
+
+/* hero */
+#hero{min-height:100vh;padding:0;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+#hero .top{padding-top:19vh;text-align:center}
+#hero .k{font-size:12px;letter-spacing:.6em;color:var(--soft);padding-left:.6em}
+#hero h1{font-family:var(--brush);font-weight:400;font-size:58px;letter-spacing:.1em;line-height:1.3;margin-top:10px}
+#hero h1 i{font-family:var(--serif);font-style:normal;font-size:20px;color:var(--red);margin:0 .4em;vertical-align:middle}
+#hero .ins{position:absolute;right:20px;top:17vh;display:flex;flex-direction:column;align-items:center;gap:14px}
+#hero .ins div{writing-mode:vertical-rl;font-size:12px;letter-spacing:.4em;color:var(--soft)}
+#hero .mt{position:absolute;left:0;right:0;bottom:0;height:46vh;min-height:260px}
+#hero .mt svg{width:100%;height:100%;display:block}
+#hero .mist{position:absolute;left:-20%;width:140%;height:90px;background:radial-gradient(ellipse at 50% 50%,var(--paper) 0,transparent 70%);opacity:.8;animation:dr 16s ease-in-out infinite alternate}
+#hero .mist.m2{animation-duration:22s;animation-direction:alternate-reverse}
+@keyframes dr{to{transform:translateX(7%)}}
+.hero-in .top>*,.hero-in .ins{animation:ink 1.4s ease .6s both}
+.hero-in h1{animation-delay:.8s}.hero-in .ins{animation-delay:1.2s}
+.hero-in .mt svg{animation:up 1.8s ease .3s both}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+/* scroll invitation */
+.sc2{position:relative;margin:14px auto 0;max-width:290px;padding:40px 16px;background:var(--paper2);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.sc2:before,.sc2:after{content:"";position:absolute;left:-12px;right:-12px;height:14px;border-radius:7px;background:linear-gradient(#4f3d2b,#85694a 50%,#4f3d2b)}
+.sc2:before{top:-7px}.sc2:after{bottom:-7px}
+.cvt{display:flex;justify-content:center}
+.vt{writing-mode:vertical-rl;letter-spacing:.35em;line-height:2.4;height:290px;font-size:16px}
+.vt p{margin:0}.vt .seal{margin-top:10px}
+
+/* countdown */
+.cd{display:flex;justify-content:center}
+.cd div{padding:0 15px;border-left:1px solid var(--line)}
+.cd div:first-child{border-left:0}
+.cd b{display:block;font-family:var(--brush);font-weight:400;font-size:40px;line-height:1.3;font-variant-numeric:tabular-nums}
+.cd span{font-size:11px;letter-spacing:.35em;color:var(--soft);padding-left:.35em}
+.cd .big b{color:var(--red);font-size:52px}
+
+/* album */
+.gr{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 16px}
+.gr>div:nth-child(2n){margin-top:22px}
+.pic{aspect-ratio:3/4;background:var(--paper2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 5px var(--paper2),inset 0 0 0 6px var(--line)}
+.pic svg{width:76%;height:76%}
+.i{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.f1{fill:var(--ink);opacity:.22}.f2{fill:var(--ink);opacity:.5}.f3{fill:var(--ink);opacity:.8}
+.r{fill:var(--red)}.rs{fill:none;stroke:var(--red);stroke-width:2}
+.gr em{display:block;font-style:normal;font-size:12px;letter-spacing:.5em;color:var(--soft);margin-top:8px;padding-left:.5em}
+.note{font-size:12px;color:var(--soft);margin-top:24px}
+
+/* info */
+.card{border:1.5px solid var(--ink);padding:34px 20px 30px;position:relative;box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6px var(--line)}
+.card .seal{position:absolute;top:-17px;right:18px}
+.card p{font-size:14px;color:var(--soft);margin:0}
+.card h3{font-family:var(--brush);font-weight:400;font-size:32px;margin:4px 0}
+.btn{display:inline-block;margin-top:18px;padding:9px 34px;padding-left:calc(34px + .4em);border:1px solid var(--ink);color:var(--ink);background:transparent;font:inherit;font-size:14px;letter-spacing:.4em;text-decoration:none;cursor:pointer}
+.btn.fill{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+
+/* schedule */
+.sch{max-width:320px;margin:0 auto;text-align:left}
+.sch>div{display:flex;gap:18px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line)}
+.sch>div:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red);flex:none;align-self:center}
+.sch b{font-family:var(--brush);font-weight:400;font-size:26px;min-width:62px}
+.sch span{font-size:16px;letter-spacing:.2em}.sch p{font-size:12px;color:var(--soft);margin:0}
+
+/* rsvp */
+.f{text-align:left;display:grid;gap:14px}
+.f label{font-size:13px;color:var(--soft);letter-spacing:.15em}
+.f input,.f textarea{width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;outline:0;border-radius:0}
+.f input:focus,.f textarea:focus{border-color:var(--ink)}
+.seg{display:flex;gap:10px;margin-top:4px}
+.seg button{flex:1;padding:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.seg button.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+#thanks{display:none;padding:20px 0;font-family:var(--brush);font-size:26px}
+footer{padding:40px 20px 100px;text-align:center;font-size:12px;letter-spacing:.6em;color:var(--soft);padding-left:.6em}
+footer .seal{display:flex;margin:0 auto 14px}
+@media (prefers-reduced-motion:reduce){.hint,#hero .mist{animation:none}.gate{transition-duration:.01s}}
+</style>
+</head>
+<body class="locked">
+
+<div id="cover" role="button" tabindex="0" aria-label="轻触，穿过月洞门">
+  <div class="v">
+    <div class="v-sun"></div>
+    <svg class="v-mt" viewBox="0 0 400 130" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="cg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ink)" stop-opacity=".16"/><stop offset="1" stop-color="var(--ink)" stop-opacity=".02"/></linearGradient>
+        <linearGradient id="cg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ink)" stop-opacity=".42"/><stop offset="1" stop-color="var(--ink)" stop-opacity=".08"/></linearGradient></defs>
+      <path d="M0 52C34 26 62 20 100 42S168 10 208 30 290 -2 336 32 388 24 400 36V130H0Z" fill="url(#cg1)"/>
+      <path d="M0 86C46 50 92 74 142 62S232 28 274 62 352 74 400 56V130H0Z" fill="url(#cg2)"/>
+      <path d="M0 122C60 100 122 118 184 108S304 98 400 116V130H0Z" fill="var(--ink)" opacity=".8"/>
+    </svg>
+    <div class="v-nm"><span>谨 订 良 辰</span>林川<i>与</i>苏棠</div>
+    <div class="v-in"><div>二〇二七年十月九日</div><div>恭请光临</div></div>
+    <b class="seal v-seal">囍</b>
+    <div class="fog"></div>
+    <i class="mw a"><i class="m"></i></i><i class="mw b"><i class="m"></i></i><i class="mw c"><i class="m"></i></i>
+  </div>
+  <div class="gate">
+    <div class="roof"></div>
+    <svg class="br" viewBox="0 0 130 98" aria-hidden="true"><path d="M130 4C102 12 82 28 64 54S30 84 6 90M64 54q-6-16 0-28M92 20q10 4 14 14"/><circle cx="82" cy="28" r="4"/><circle cx="64" cy="54" r="4.2"/><circle cx="64" cy="26" r="3.4"/><circle cx="106" cy="34" r="3.4"/><circle cx="36" cy="76" r="4"/><circle cx="12" cy="88" r="3.2"/></svg>
+    <div class="ring"></div>
+  </div>
+  <div class="hint">轻触，穿门入画<small>TAP TO ENTER</small></div>
+</div>
+
+<div class="wrap">
+  <section id="hero">
+    <div class="top">
+      <div class="k">谨 订 良 辰</div>
+      <h1>林川<i>与</i>苏棠</h1>
+    </div>
+    <div class="ins"><div>二〇二七年十月九日</div><div>恭请光临</div><b class="seal">囍</b></div>
+    <div class="mt">
+      <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <circle cx="290" cy="76" r="17" class="r"/>
+        <path d="M0 140C40 108 72 98 112 124S172 88 212 110 302 78 342 114 392 104 400 118V220H0Z" class="f1"/>
+        <path d="M0 168C50 132 92 152 142 140S232 108 272 140 352 152 400 134V220H0Z" class="f2"/>
+        <path d="M0 196C60 170 120 190 180 176S300 164 400 184V220H0Z" class="f3"/>
+        <path d="M60 150l2-14M66 148l-1-10M70 152l2-12" class="i" style="stroke-width:1.5;opacity:.6"/>
+      </svg>
+      <div class="mist" style="bottom:34%"></div><div class="mist m2" style="bottom:14%"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="rv">诚挚邀请</h2><div class="bs rv"></div>
+    <div class="sc2 rv"><div class="cvt"><div class="vt">
+      <p>遇见你，如山遇水，一见倾心。</p>
+      <p>愿与你，携手岁月，白首不离。</p>
+      <p>谨订于二〇二七年十月九日，<br>恭候您的光临。 <b class="seal">囍</b></p>
+    </div></div></div>
+  </section>
+
+  <section>
+    <h2 class="rv">距 吉 时</h2><div class="bs rv"></div>
+    <div class="cd rv"><div class="big"><b id="d">--</b><span>日</span></div><div><b id="h">--</b><span>时</span></div><div><b id="m">--</b><span>分</span></div><div><b id="s">--</b><span>秒</span></div></div>
+  </section>
+
+  <section>
+    <h2 class="rv">山水册页</h2><div class="bs rv"></div>
+    <div class="gr rv">
+      <div><div class="pic"><svg viewBox="0 0 100 100"><circle cx="72" cy="24" r="7" class="r"/><path d="M5 82L30 42 46 62 62 30 95 82Z" class="f1"/><path d="M5 82L38 54 58 76 80 50 95 82Z" class="f2"/></svg></div><em>山</em></div>
+      <div><div class="pic"><svg viewBox="0 0 100 100"><path d="M50 94C46 72 56 58 48 36" class="i" style="stroke-width:3.5"/><ellipse cx="36" cy="40" rx="17" ry="5" class="f3"/><ellipse cx="66" cy="52" rx="19" ry="5" class="f3"/><ellipse cx="38" cy="68" rx="15" ry="4.5" class="f3"/></svg></div><em>松</em></div>
+      <div><div class="pic"><svg viewBox="0 0 100 100"><path d="M28 94V8M50 94V16M72 94V26" class="i"/><path d="M24 30h8M24 56h8M46 36h8M46 66h8M68 46h8M68 74h8" class="i"/><path d="M50 30q16-6 26-2M50 52q-14-4-24-2M72 40q12-4 18 0" class="i" style="stroke-width:3"/></svg></div><em>竹</em></div>
+      <div><div class="pic"><svg viewBox="0 0 100 100"><path d="M8 90C30 72 40 56 62 52S86 34 94 14" class="i" style="stroke-width:2.8"/><circle cx="38" cy="62" r="4.5" class="r"/><circle cx="62" cy="52" r="4.5" class="r"/><circle cx="78" cy="40" r="4" class="r"/><circle cx="90" cy="22" r="3.4" class="r"/><circle cx="50" cy="70" r="3" class="r" style="opacity:.6"/></svg></div><em>梅</em></div>
+      <div><div class="pic"><svg viewBox="0 0 100 100"><ellipse cx="38" cy="70" rx="28" ry="8" class="f2"/><path d="M64 94C64 72 60 52 64 36" class="i"/><path d="M64 36q-12-8-4-22q8 8 4 22M64 36q12-8 4-22q-8 8-4 22" class="rs"/><path d="M10 88q10-5 20 0t20 0 20 0" class="i" style="stroke-width:1.4;opacity:.5"/></svg></div><em>荷</em></div>
+      <div><div class="pic"><svg viewBox="0 0 100 100"><circle cx="74" cy="26" r="8" class="r"/><path d="M4 66L26 46 44 62 60 50 96 66Z" class="f1"/><path d="M32 64q18 9 36 0l-5 9H37Z" class="f3"/><path d="M50 64V40M50 42q12 6 16 18" class="i" style="stroke-width:1.8"/><path d="M6 82q11-6 22 0t22 0 22 0 20 0" class="i" style="stroke-width:1.4;opacity:.5"/></svg></div><em>舟</em></div>
+    </div>
+    <p class="note">画作为占位，可替换为你们的照片</p>
+  </section>
+
+  <section>
+    <h2 class="rv">时间与地点</h2><div class="bs rv"></div>
+    <div class="card rv"><b class="seal">喜</b>
+      <p>二〇二七年十月九日 · 星期六</p>
+      <h3>午后三时　入席</h3>
+      <p style="margin-top:12px">听松山房 · 云水间</p>
+      <p>青山路九号</p>
+      <a class="btn" href="#rsvp">赴 约</a>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="rv">良辰流程</h2><div class="bs rv"></div>
+    <div class="sch rv">
+      <div><b>15:00</b><div><span>宾客入席</span><p>茶席迎宾，听琴</p></div></div>
+      <div><b>15:40</b><div><span>婚礼仪式</span><p>山水之间，缔结良缘</p></div></div>
+      <div><b>17:00</b><div><span>喜宴</span><p>时令佳肴与祝福</p></div></div>
+      <div><b>19:30</b><div><span>月下相送</span><p>灯笼、清风与道别</p></div></div>
+    </div>
+  </section>
+
+  <section id="rsvp">
+    <h2 class="rv">回 执</h2><div class="bs rv"></div>
+    <div class="rv">
+      <div class="f" id="form">
+        <div><label>姓名</label><input id="nm" placeholder="请输入您的姓名"></div>
+        <div><label>是否出席</label><div class="seg"><button data-v="出席" class="on">欣然赴约</button><button data-v="不便出席">遗憾缺席</button></div></div>
+        <div><label>出席人数</label><input id="n" type="number" min="1" max="10" value="1"></div>
+        <div><label>想对我们说</label><textarea id="msg" rows="3" placeholder="写下你的祝福"></textarea></div>
+        <button class="btn fill" id="send">提交回执</button>
+      </div>
+      <div id="thanks">多谢，山水相逢 🖋</div>
+    </div>
+  </section>
+  <footer><b class="seal">囍</b>恭候光临</footer>
+</div>
+
+<script>
+(function(){
+  var cover=document.getElementById('cover');
+  function open(){
+    if(cover.classList.contains('out'))return;
+    if(cover.classList.contains('lit')){finish();return;}
+    cover.classList.add('lit');
+    t1=setTimeout(finish,5000);
+  }
+  function finish(){
+    clearTimeout(t1);cover.classList.add('out');document.getElementById('hero').classList.add('hero-in');
+    setTimeout(function(){document.body.classList.remove('locked');cover.style.display='none';},1100);
+  }
+  var t1;
+  cover.addEventListener('click',open);
+  cover.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')open();});
+
+  var target=new Date(2027,9,9,15,0,0).getTime();
+  function pad(x){return x<10?'0'+x:''+x;}
+  function tick(){
+    var t=Math.max(0,target-Date.now()),s=Math.floor(t/1000);
+    document.getElementById('d').textContent=Math.floor(s/86400);
+    document.getElementById('h').textContent=pad(Math.floor(s%86400/3600));
+    document.getElementById('m').textContent=pad(Math.floor(s%3600/60));
+    document.getElementById('s').textContent=pad(s%60);
+  }
+  tick();setInterval(tick,1000);
+
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.15});
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
+
+  var val='出席';
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.seg button').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on');val=b.dataset.v;
+    });
+  });
+  document.getElementById('send').addEventListener('click',function(){
+    var name=document.getElementById('nm').value.trim();
+    if(!name){document.getElementById('nm').focus();return;}
+    try{localStorage.setItem('rsvp',JSON.stringify({name:name,v:val,n:document.getElementById('n').value,msg:document.getElementById('msg').value}));}catch(e){}
+    document.getElementById('form').style.display='none';
+    document.getElementById('thanks').style.display='block';
+  });
+})();
+</script>
+</body>
+</html>

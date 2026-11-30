@@ -7,8 +7,8 @@ import PersonCard from './PersonCard.astro';
 <section id="announcement" class="relative overflow-hidden bg-blush py-24 sm:py-28">
       <div class="relative mx-auto max-w-2xl px-6 text-center">
         {/* 装饰图钉在引言区内，且尺寸不超过引言块：卡片是半透明的，装饰图压到卡片下面会透出来 */}
-        <img src="https://image.minvitation.site/assets/qj_flower-decoration.webp" alt="" aria-hidden class="pointer-events-none absolute -left-16 top-1/2 w-48 -translate-y-1/2 opacity-70 mix-blend-multiply sm:w-56"/>
-        <img src="https://image.minvitation.site/assets/line-decoration.webp" alt="" aria-hidden class="pointer-events-none absolute -right-20 top-0 hidden h-full w-auto opacity-40 mix-blend-multiply sm:block"/>
+        <img src="/artwork/couple-classic/qj_flower-decoration.webp" alt="" aria-hidden class="pointer-events-none absolute -left-16 top-1/2 w-48 -translate-y-1/2 opacity-70 mix-blend-multiply sm:w-56"/>
+        <img src="/artwork/couple-classic/line-decoration.webp" alt="" aria-hidden class="pointer-events-none absolute -right-20 top-0 hidden h-full w-auto opacity-40 mix-blend-multiply sm:block"/>
 
         {invitation.announcement.map((line) => (<h2 class="mt-6 text-3xl font-bold tracking-[0.3em] text-primary sm:text-4xl" data-reveal="">
             {line}

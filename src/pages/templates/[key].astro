@@ -1,0 +1,56 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../../components/platform/SiteHeader.astro';
+import TemplatePreviewer from '../../components/platform/TemplatePreviewer';
+import { resolveTemplateAudience } from '../../templates/demo';
+import { resolveTemplateKey, templates } from '../../templates/manifest';
+
+const rawKey = Astro.params.key ?? '';
+const templateKey = resolveTemplateKey(rawKey);
+if (templateKey && templateKey !== rawKey) {
+  return Astro.redirect(`/templates/${templateKey}${Astro.url.search}`, 302);
+}
+const template = templateKey ? templates[templateKey] : null;
+
+if (!template) {
+  Astro.response.status = 404;
+}
+
+const initialAudience = templateKey
+  ? resolveTemplateAudience(templateKey, Astro.url.searchParams.get('audience'))
+  : 'couple';
+const initialOpening = Astro.url.searchParams.get('opening') === 'none' ? 'none' : 'envelope';
+---
+
+<Layout title={template ? `${template.name} · 模板预览` : '未找到模板 · 拾光喜帖'} noindex={!template}>
+  {template ? (
+    <TemplatePreviewer
+      template={{
+        key: template.key,
+        name: template.name,
+        subtitle: template.subtitle,
+        category: template.category,
+        themeColor: template.themeColor,
+        audiences: template.audiences,
+      }}
+      initialAudience={initialAudience}
+      initialOpening={initialOpening}
+      client:load
+    />
+  ) : (
+    <div class="flex min-h-svh flex-col bg-[#faf7f2] text-[#2f2a26]">
+      <SiteHeader />
+      <main class="flex flex-1 flex-col items-center justify-center px-6 text-center">
+        <p class="text-xs tracking-[0.3em] text-primary">404</p>
+        <h1 class="mt-2 font-serif-sc text-2xl font-semibold">未找到该请柬模板</h1>
+        <p class="mt-2 max-w-sm text-sm text-[#6c5e54]">模板可能已下架或链接有误，返回首页挑选其他风格吧。</p>
+        <a
+          href="/#collection"
+          class="mt-6 inline-flex items-center rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-cream shadow-sm shadow-primary/25 hover:bg-primary-dark"
+        >
+          返回精选模板
+        </a>
+      </main>
+    </div>
+  )}
+</Layout>

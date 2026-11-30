@@ -51,7 +51,7 @@ export default function VenueMap({ keyword, city }: { keyword: string; city: str
     const showMap = Boolean(key) && !failed;
     return (<div className="relative h-64 w-full overflow-hidden rounded-2xl border border-champagne/70 sm:h-72">
       {showMap ? (<div ref={containerRef} className="h-full w-full"/>) : (<div className="paper-texture flex h-full w-full flex-col items-center justify-center gap-3 bg-blush">
-          <Image src="https://image.minvitation.site/assets/line-decoration.webp" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-multiply"/>
+          <Image src="/artwork/couple-classic/line-decoration.webp" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-multiply"/>
           <span className="relative font-calligraphy text-2xl text-primary">{keyword}</span>
           {!key && (<span className="relative text-xs text-sand">
               请点击下方按钮查看路线

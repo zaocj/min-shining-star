@@ -6,7 +6,7 @@ import FallingPetals from '@/components/shared/effects/FallingPetals';
 interface EnvelopeProps {
     people: InvitationData['people']; dateText: string; hostSignature: string | null;
 }
-const FLOWER_SRC = 'https://image.minvitation.site/assets/qj_flower-decoration.webp';
+const FLOWER_SRC = '/artwork/couple-classic/qj_flower-decoration.webp';
 /** 两枝花贴在卡片对角，伸出卡片的部分被卡片的 overflow-hidden 裁掉 */
 const FLOWER_TOP_LEFT = 'pointer-events-none absolute w-[39%] max-w-none top-[-5%] left-[-15%] -translate-x-[6%] -scale-x-100 rotate-[40deg]';
 const FLOWER_BOTTOM_RIGHT = 'pointer-events-none absolute w-[39%] max-w-none bottom-[-10%] right-[-15%] translate-x-[6%] rotate-[-40deg]';
@@ -55,7 +55,7 @@ export default function Envelope({ people, dateText, hostSignature }: EnvelopePr
             }}/>)}
 
           <div className="relative z-10 px-6 pb-12 pt-24 text-center">
-            <Image src="https://image.minvitation.site/assets/double-happiness-bg.webp" alt="囍" className="mx-auto mb-6 h-16 w-auto opacity-90"/>
+            <Image src="/artwork/couple-classic/double-happiness-bg.webp" alt="囍" className="mx-auto mb-6 h-16 w-auto opacity-90"/>
             <p className="font-calligraphy text-4xl text-primary sm:text-5xl">
               {invitation.groom.name}
               <span className="mx-3 font-script text-3xl text-gold sm:text-4xl">&</span>

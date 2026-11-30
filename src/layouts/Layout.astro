@@ -1,4 +1,5 @@
 ---
+import "@/styles/starwind.css";
 import '../styles/global.css';
 import { SITE_URL } from 'astro:env/server';
 import type { InvitationData } from '../lib/content/invitation-schema';
@@ -9,10 +10,44 @@ interface Props {
 	meta?: InvitationData['meta'];
 	themeColor?: string;
 	coverImage?: string;
+	preloadFonts?: readonly string[];
 }
 
-const { title = 'Shining Star', noindex = false, meta, themeColor, coverImage = 'https://image.minvitation.site/myphotos/header.webp' } = Astro.props;
+const {
+	title = 'Shining Star',
+	noindex = false,
+	meta,
+	themeColor,
+	coverImage = 'https://image.minvitation.site/myphotos/header.webp',
+	preloadFonts = [],
+} = Astro.props;
+
 const canonical = meta ? new URL(meta.canonicalPath, SITE_URL).href : undefined;
+const ogImageUrl = meta ? new URL(meta.image.url, SITE_URL).href : undefined;
+
+function imageMimeType(url: string): string | undefined {
+	try {
+		const path = new URL(url, SITE_URL).pathname.toLowerCase();
+		if (path.endsWith('.jpg') || path.endsWith('.jpeg')) return 'image/jpeg';
+		if (path.endsWith('.png')) return 'image/png';
+		if (path.endsWith('.webp')) return 'image/webp';
+		if (path.endsWith('.gif')) return 'image/gif';
+		if (path.endsWith('.avif')) return 'image/avif';
+	} catch {}
+	return undefined;
+}
+
+function originOf(url: string): string | undefined {
+	try {
+		const resolved = new URL(url, SITE_URL);
+		const siteOrigin = new URL(SITE_URL).origin;
+		return resolved.origin === siteOrigin ? undefined : resolved.origin;
+	} catch { return undefined; }
+}
+
+const ogImageType = ogImageUrl ? imageMimeType(ogImageUrl) : undefined;
+const preconnectOrigin = meta ? originOf(coverImage) : undefined;
+const twitterCard = meta && meta.image.width > meta.image.height ? 'summary_large_image' : 'summary';
 ---
 
 <!doctype html>
@@ -33,20 +68,22 @@ const canonical = meta ? new URL(meta.canonicalPath, SITE_URL).href : undefined;
 			<meta property="og:title" content={meta.title} />
 			<meta property="og:description" content={meta.description} />
 			<meta property="og:url" content={canonical} />
-			<meta property="og:image" content={meta.image.url} />
-			<meta property="og:image:secure_url" content={meta.image.url} />
-			<meta property="og:image:type" content="image/jpeg" />
+			<meta property="og:image" content={ogImageUrl} />
+			<meta property="og:image:secure_url" content={ogImageUrl} />
+			{ogImageType && <meta property="og:image:type" content={ogImageType} />}
 			<meta property="og:image:width" content={String(meta.image.width)} />
 			<meta property="og:image:height" content={String(meta.image.height)} />
 			<meta property="og:image:alt" content={meta.image.alt} />
-			<meta name="twitter:card" content="summary" />
+			<meta name="twitter:card" content={twitterCard} />
 			<meta name="twitter:title" content={meta.title} />
 			<meta name="twitter:description" content={meta.description} />
-			<meta name="twitter:image" content={meta.image.url} />
+			<meta name="twitter:image" content={ogImageUrl} />
 			<link rel="canonical" href={canonical} />
-			<link rel="preconnect" href="https://image.minvitation.site" />
+			{preconnectOrigin && <link rel="preconnect" href={preconnectOrigin} />}
 			<link rel="preload" as="image" href={coverImage} fetchpriority="high" />
-			<link rel="preload" as="font" type="font/woff2" href="/fonts/parents-calligraphy.woff2" crossorigin />
+			{preloadFonts.map((href) => (
+				<link rel="preload" as="font" type="font/woff2" href={href} crossorigin />
+			))}
 		</>}
 	</head>
 	<body>

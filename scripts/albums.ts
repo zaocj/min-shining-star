@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import Database from 'better-sqlite3';
-import { albumSlugSchema, generatedSlugSchema } from '../src/lib/content/invitation-schema.ts';
+import { albumSlugSchema, slugSchema } from '../src/lib/content/invitation-schema.ts';
 
 async function main() {
   const { values, positionals } = parseArgs({ options: { apply: { type: 'boolean', default: false }, album: { type: 'string' } }, allowPositionals: true });
@@ -37,7 +37,7 @@ async function main() {
       return;
     }
     if (!hasColumn) throw new Error('缺少 album_slug，请先执行 npm run db:migrate:album -- --apply');
-    const uniqueSlugs = [...new Set(slugs.map((slug) => generatedSlugSchema.parse(slug)))];
+    const uniqueSlugs = [...new Set(slugs.map((slug) => slugSchema.parse(slug)))];
     const select = db.prepare('SELECT album_slug FROM invitations WHERE slug = ?');
     const rows = uniqueSlugs.map((slug) => {
       const row = select.get(slug) as { album_slug: string | null } | undefined;

@@ -1,0 +1,77 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { CURRENT_CONTENT_VERSION, formatZodErrors, livePreviewPayloadSchema } from '../../lib/content/editor-schema';
+import { isValidSlug } from '../../lib/content/slug';
+import { buildInvitationData } from '../../lib/content/view-model';
+import { templateComponents } from '../../templates/components';
+import { templates } from '../../templates/manifest';
+
+const jsonHeaders = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+
+if (Astro.request.method !== 'POST') {
+  return new Response(
+    JSON.stringify({ error: { code: 'METHOD_NOT_ALLOWED', message: '此实时预览接口仅支持 POST' } }),
+    { status: 405, headers: { ...jsonHeaders, Allow: 'POST' } },
+  );
+}
+
+let raw: unknown;
+try {
+  raw = await Astro.request.json();
+} catch {
+  return new Response(
+    JSON.stringify({ error: { code: 'INVALID_JSON', message: '预览请求必须是有效的 JSON' } }),
+    { status: 400, headers: jsonHeaders },
+  );
+}
+
+const parsed = livePreviewPayloadSchema.safeParse(raw);
+if (!parsed.success) {
+  const { message, fields } = formatZodErrors(parsed.error);
+  return new Response(
+    JSON.stringify({ error: { code: 'VALIDATION_ERROR', message, fields } }),
+    { status: 422, headers: jsonHeaders },
+  );
+}
+
+const payload = parsed.data;
+const template = templates[payload.templateKey];
+const TemplateComponent = templateComponents[payload.templateKey];
+const previewSlug = payload.slug && isValidSlug(payload.slug) ? payload.slug : 'live-preview';
+
+let data: ReturnType<typeof buildInvitationData>;
+try {
+  data = buildInvitationData({
+    slug: previewSlug,
+    albumSlug: null,
+    templateKey: payload.templateKey,
+    templateVersion: template.version,
+    contentVersion: CURRENT_CONTENT_VERSION,
+    content: payload.content,
+    templateOptions: payload.templateOptions,
+    shareTitle: payload.shareTitle,
+    shareDescription: payload.shareDescription,
+    shareImageUrl: payload.content.shareImage?.url ?? null,
+    noindex: true,
+  });
+} catch (error) {
+  return new Response(
+    JSON.stringify({ error: { code: 'VALIDATION_ERROR', message: error instanceof Error ? error.message : '预览数据校验失败' } }),
+    { status: 422, headers: jsonHeaders },
+  );
+}
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('X-Frame-Options', 'SAMEORIGIN');
+---
+
+<Layout
+  title={data.meta.title}
+  noindex
+  meta={data.meta}
+  coverImage={data.media?.cover.url}
+  themeColor={template.themeColor}
+  preloadFonts={template.preloadFonts}
+>
+  <TemplateComponent data={data} />
+</Layout>

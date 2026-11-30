@@ -1,0 +1,5 @@
+---
+const category = Astro.url.searchParams.get('category');
+const search = category ? `?${new URLSearchParams({ category })}` : '';
+return Astro.redirect(`/${search}#collection`, 301);
+---

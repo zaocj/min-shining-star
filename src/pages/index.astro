@@ -1,11 +1,134 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/platform/SiteHeader.astro';
+import TemplateCard from '../components/platform/TemplateCard.astro';
+import { Button } from '../components/starwind/button';
+import type { ImageMetadata } from 'astro';
+import { listTemplateCategories, listTemplates } from '../templates/manifest';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const featuredTemplates = listTemplates();
+const categories = listTemplateCategories();
+const category = Astro.url.searchParams.get('category');
+const activeCategory = category && categories.includes(category) ? category : 'all';
+const covers = import.meta.glob<{ default: ImageMetadata }>('../assets/template-covers/*.webp', { eager: true });
+
+const steps = [
+  { num: '01', title: '挑选心仪模板', desc: '按风格挑选新人版或父母版请柬，支持手机端实时沉浸预览。' },
+  { num: '02', title: '填写婚礼信息', desc: '录入新人姓名、日期地点、日程、婚纱相册与背景音乐，边改边看。' },
+  { num: '03', title: '自定义专属链接', desc: '设置易记的访问路径，支持先保存草稿私密预览，确认后一键发布。' },
+  { num: '04', title: '公开访问与分享', desc: '移动端优先适配，内置 OG 分享卡片信息，轻松转发给亲朋好友。' },
+];
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="拾光喜帖 · 在线婚礼邀请函生成与发布平台">
+  <div class="min-h-svh bg-[#faf7f2] text-[#2f2a26]">
+    <SiteHeader active="home" />
+
+    <main>
+      {/* Hero */}
+      <section class="relative overflow-hidden border-b border-[#e8dfd5] bg-gradient-to-b from-[#fdf9f3] via-[#faf5ec] to-[#faf7f2]">
+        <div class="mx-auto max-w-6xl px-4 py-16 text-center sm:px-6 sm:py-24">
+          <p class="inline-flex items-center gap-2 rounded-full border border-[#e6d8c9] bg-white/80 px-4 py-1.5 text-xs tracking-[0.22em] text-primary shadow-2xs">
+            在线婚礼邀请函制作与发布
+          </p>
+          <h1 class="mx-auto mt-6 max-w-3xl font-serif-sc text-4xl font-semibold leading-tight tracking-wide text-[#2f2a26] sm:text-5xl">
+            几分钟定制专属婚礼请柬，<br class="hidden sm:inline" />把喜悦体面地递给每一位至亲
+          </h1>
+          <p class="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-[#6c5e54] sm:text-base">
+            精选移动端婚礼请柬模板，支持新人版与父母版多视角表达。在线编辑实时预览，自定义专属链接一键发布。
+          </p>
+          <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href="#collection"
+              class="inline-flex items-center justify-center rounded-full bg-primary px-7 py-3 text-sm font-medium text-cream shadow-md shadow-primary/25 transition-colors hover:bg-primary-dark"
+            >
+              挑选请柬模板
+            </a>
+            <a
+              href={`/templates/${featuredTemplates[0].key}`}
+              class="inline-flex items-center justify-center rounded-full border border-[#dccdbe] bg-white px-7 py-3 text-sm font-medium text-[#2f2a26] transition-colors hover:bg-[#f4ede4]"
+            >
+              预览示例请柬
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* 四步流程 */}
+      <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {steps.map((step) => (
+            <div class="rounded-2xl border border-[#ece2d7] bg-white/85 p-5">
+              <span class="font-serif-sc text-xs font-semibold tracking-[0.2em] text-primary">{step.num}</span>
+              <h2 class="mt-2 font-serif-sc text-base font-semibold text-[#2f2a26]">{step.title}</h2>
+              <p class="mt-1.5 text-xs leading-relaxed text-[#6c5e54]">{step.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 精选模板 */}
+      <section id="collection" aria-labelledby="collection-title" class="mx-auto min-h-svh max-w-6xl scroll-mt-20 px-4 pb-20 sm:px-6">
+        <p class="text-xs font-medium tracking-[0.25em] text-primary">FEATURED TEMPLATES</p>
+        <h2 id="collection-title" class="mt-1.5 font-serif-sc text-2xl font-semibold text-[#2f2a26] sm:text-3xl">精选请柬模板</h2>
+        <nav class="mt-4 flex flex-wrap gap-2" aria-label="按风格分类筛选">
+          {['all', ...categories].map((style) => (
+            <Button
+              href={style === 'all' ? '/#collection' : `/?category=${encodeURIComponent(style)}#collection`}
+              size="sm"
+              variant="ghost"
+              data-style={style}
+              aria-current={activeCategory === style ? 'page' : undefined}
+              class="rounded-full border border-[#e8dfd5] bg-white text-[#6c5e54] hover:bg-[#f4ede4] aria-[current=page]:border-transparent aria-[current=page]:bg-primary aria-[current=page]:text-cream aria-[current=page]:hover:bg-primary-dark"
+            >{style === 'all' ? '全部风格' : style}</Button>
+          ))}
+        </nav>
+
+        <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {featuredTemplates.map((template) => (
+            <TemplateCard
+              template={template}
+              cover={covers[`../assets/template-covers/${template.key}.webp`]?.default}
+              hidden={activeCategory !== 'all' && template.category !== activeCategory}
+            />
+          ))}
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-[#e8dfd5] py-8 text-center text-xs text-[#8a7a6e]">
+      <p>拾光喜帖 · 在线婚礼邀请函平台</p>
+    </footer>
+  </div>
 </Layout>
+
+<script>
+  const collection = document.querySelector('#collection')!;
+  const filters = Array.from(collection.querySelectorAll<HTMLAnchorElement>('a[data-style]'));
+  const cards = collection.querySelectorAll<HTMLElement>('article[data-category]');
+
+  function selectStyle(style: string) {
+    for (const filter of filters) {
+      if (filter.dataset.style === style) filter.setAttribute('aria-current', 'page');
+      else filter.removeAttribute('aria-current');
+    }
+    for (const card of cards) {
+      card.hidden = style !== 'all' && card.dataset.category !== style;
+    }
+  }
+
+  for (const filter of filters) {
+    filter.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (filter.hasAttribute('aria-current')) return;
+      history.pushState(null, '', filter.href);
+      selectStyle(filter.dataset.style!);
+    });
+  }
+
+  window.addEventListener('popstate', () => {
+    const category = new URLSearchParams(location.search).get('category');
+    selectStyle(filters.find((filter) => filter.dataset.style === category)?.dataset.style ?? 'all');
+  });
+</script>

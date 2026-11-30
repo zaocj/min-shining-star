@@ -8,9 +8,17 @@ import tailwindcss from '@tailwindcss/vite';
 // https://astro.build/config
 export default defineConfig({
   output: 'server',
-  adapter: node({ mode: 'standalone' }),
+  adapter: node({ mode: 'standalone', bodySizeLimit: 25 * 1024 * 1024 }),
   integrations: [react()],
   server: { host: '127.0.0.1', port: 4321 },
+  security: {
+    allowedDomains: [
+      { protocol: 'http', hostname: '127.0.0.1' },
+      { protocol: 'http', hostname: 'localhost' },
+      { protocol: 'https', hostname: 'minvitation.site' },
+      { protocol: 'https', hostname: 'www.minvitation.site' },
+    ],
+  },
   env: {
     validateSecrets: true,
     schema: {
@@ -24,6 +32,8 @@ export default defineConfig({
       COS_BUCKET: envField.string({ context: 'server', access: 'secret', optional: true }),
       COS_REGION: envField.string({ context: 'server', access: 'secret', optional: true }),
       COS_PUBLIC_BASE_URL: envField.string({ context: 'server', access: 'secret', default: 'https://image.minvitation.site', url: true }),
+      UPLOAD_STORAGE: envField.enum({ context: 'server', access: 'secret', values: ['auto', 'local', 'cos'], default: 'auto' }),
+      UPLOAD_DIR: envField.string({ context: 'server', access: 'secret', optional: true }),
       NODE_ENV: envField.enum({ context: 'server', access: 'secret', values: ['development', 'production', 'test'], default: 'development' }),
       PUBLIC_AMAP_KEY: envField.string({ context: 'client', access: 'public', default: '' }),
       PUBLIC_AMAP_SECURITY_CODE: envField.string({ context: 'client', access: 'public', default: '' }),

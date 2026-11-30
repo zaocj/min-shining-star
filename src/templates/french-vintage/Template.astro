@@ -1,0 +1,138 @@
+---
+import type { InvitationData } from '../../lib/content/invitation-schema';
+import { templateView } from '../../lib/content/template-view';
+import InvitationFrame from '../../components/shared/InvitationFrame.astro';
+import CountdownTimer from '../../components/shared/CountdownTimer';
+import Icon from '../../components/shared/Icon.astro';
+import FrenchCover from './components/FrenchCover';
+import './theme.css';
+
+const { data } = Astro.props as { data: InvitationData };
+const invitation = templateView(data);
+const navUrl = `https://uri.amap.com/search?keyword=${encodeURIComponent(invitation.amap.keyword)}&city=${encodeURIComponent(invitation.amap.city)}&callnative=1`;
+---
+
+<InvitationFrame data={data} theme="french-theme">
+  {data.templateOptions.opening === 'envelope' && (
+    <FrenchCover slot="cover" people={data.people} dateText={invitation.dateText} client:load />
+  )}
+
+  <div class="fv-wrap">
+    <div class="fv-frame">
+      {/* Hero */}
+      <section class="fv-section fv-hero">
+        <p class="fv-en-tag" data-entrance="">SAVE THE DATE</p>
+        <div class="fv-arch" data-entrance="">
+          <img src={invitation.cover.url} alt={invitation.cover.alt} width={invitation.cover.width} height={invitation.cover.height} fetchpriority="high" />
+        </div>
+        <h1 data-entrance="">
+          {invitation.groom.name}<i>&amp;</i>{invitation.bride.name}
+        </h1>
+        <div class="fv-ornament" data-entrance="">✦</div>
+        <p class="fv-hero-dt" data-entrance="">{invitation.dateText}</p>
+        <p class="fv-hero-sub" data-entrance="">
+          {[invitation.weekdayText, invitation.lunarText].filter(Boolean).join(' · ')}
+        </p>
+        <a class="fv-scroll" href="#fv-invite">Scroll Down ↓</a>
+      </section>
+
+      {/* 诚挚邀请 */}
+      <section class="fv-section" id="fv-invite">
+        <p class="fv-en-tag" data-reveal="">Our Story &amp; Invitation</p>
+        <h2 class="fv-heading" data-reveal="">诚挚邀请</h2>
+        <div class="fv-ornament" data-reveal="">✦</div>
+        <div class="fv-card" data-reveal="">
+          {invitation.announcement.map((line) => <p>{line}</p>)}
+          {invitation.inviteLines.map((line) => <p class="whitespace-pre-line">{line}</p>)}
+        </div>
+      </section>
+
+      {/* 倒计时 */}
+      {data.templateOptions.showCountdown && (
+        <section class="fv-section">
+          <p class="fv-en-tag" data-reveal="">Counting Down</p>
+          <h2 class="fv-heading" data-reveal="">{invitation.countdownPrefix}</h2>
+          <div class="fv-ornament" data-reveal="">✦</div>
+          <div data-reveal="">
+            <CountdownTimer
+              at={invitation.date}
+              initialNow={Date.now()}
+              prefix={invitation.countdownPrefix}
+              done={invitation.countdownDone}
+              theme="minimal"
+              client:visible
+            />
+          </div>
+        </section>
+      )}
+
+      {/* 复古相册 */}
+      {data.gallery.length > 0 && (
+        <section class="fv-section" aria-label="婚礼相册">
+          <p class="fv-en-tag" data-reveal="">La Galerie</p>
+          <h2 class="fv-heading" data-reveal="">时光画廊</h2>
+          <div class="fv-ornament" data-reveal="">✦</div>
+          <div class="fv-gallery" data-reveal="">
+            {data.gallery.map((photo, index) => (
+              <figure class="fv-photo">
+                <img src={photo.url} alt={photo.alt} loading="lazy" decoding="async" />
+                <figcaption>{photo.alt || `No.0${index + 1}`}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 时间与地点 */}
+      <section class="fv-section">
+        <p class="fv-en-tag" data-reveal="">When &amp; Where</p>
+        <h2 class="fv-heading" data-reveal="">宴席信息</h2>
+        <div class="fv-ornament" data-reveal="">✦</div>
+        <div class="fv-card" data-reveal="">
+          <p class="fv-muted">{invitation.dateText} · {invitation.weekdayText}</p>
+          <h3 class="fv-time">{invitation.banquet.reception} 迎宾 · {invitation.banquet.time} 开席</h3>
+          <p style="margin-top:12px;font-weight:600">{invitation.banquet.venue}</p>
+          <p class="fv-muted">{invitation.banquet.address}</p>
+          <a class="fv-btn" href={navUrl} target="_blank" rel="noreferrer">
+            <Icon name="Navigation" size={16} aria-hidden="true" />
+            高德地图导航
+          </a>
+        </div>
+      </section>
+
+      {/* 当日流程 */}
+      <section class="fv-section">
+        <p class="fv-en-tag" data-reveal="">Le Programme</p>
+        <h2 class="fv-heading" data-reveal="">当日流程</h2>
+        <div class="fv-ornament" data-reveal="">✦</div>
+        <div class="fv-tl" data-reveal="">
+          {data.events.map((event) => (
+            <div class="fv-tl-item">
+              <b>{event.startsText}</b>
+              <span>{event.title}</span>
+              <p>{event.note || event.venue}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 致谢 */}
+      <section class="fv-section">
+        <p class="fv-en-tag" data-reveal="">Avec Amour</p>
+        <h2 class="fv-heading" data-reveal="">{invitation.thanks.title}</h2>
+        <div class="fv-ornament" data-reveal="">✦</div>
+        <div class="fv-card" data-reveal="">
+          <p class="whitespace-pre-line">{invitation.thanks.message}</p>
+        </div>
+      </section>
+
+      <footer class="fv-footer">
+        <p class="fv-footer-en">Pour Toujours · {invitation.groom.name} &amp; {invitation.bride.name}</p>
+        <div class="fv-legal">
+          <span>© {invitation.date.slice(0, 4)} {invitation.icp?.owner ?? `${invitation.groom.name} & ${invitation.bride.name}`} · 婚礼请柬</span>
+          {invitation.icp && <a href={invitation.icp.href} target="_blank" rel="noopener noreferrer nofollow">{invitation.icp.number}</a>}
+        </div>
+      </footer>
+    </div>
+  </div>
+</InvitationFrame>

@@ -1,75 +1,17 @@
 import { z } from 'zod';
-import { findTemplate } from '../../templates/manifest.ts';
+import { findTemplate, resolveTemplateKey, TEMPLATE_KEYS } from '../../templates/manifest.ts';
+import {
+  CURRENT_CONTENT_VERSION, eventTypeSchema, invitationContentSchema, storedContentV2Schema, upgradeContentV2,
+} from './content-schema.ts';
+import {
+  albumSlugSchema, audienceSchema, copySchema, galleryPhotoSchema, hostSchema, isoDateTime as at,
+  legalSchema, mediaSchema, mediaUrlSchema, navigationSchema, personIdSchema, photoSchema, text, timezoneSchema,
+} from './primitives.ts';
+import { slugSchema } from './slug.ts';
 
-const text = z.string().trim().min(1).max(2000);
-export const albumSlugSchema = z.string().regex(/^photo[a-z0-9]{12}$/, '相册 slug 必须是 photo 加 12 位小写字母或数字');
-export const generatedSlugSchema = z.string().regex(/^s[a-z0-9]{12}$/)
-  .refine((v) => /[a-z]/.test(v.slice(1)) && /[0-9]/.test(v.slice(1)), '随机部分须包含字母和数字');
-export const templateIdSchema = z.string().regex(/^t[a-z0-9]{12}$/)
-  .refine((v) => /[a-z]/.test(v.slice(1)) && /[0-9]/.test(v.slice(1)));
-export const httpsUrlSchema = z.url().refine((v) => {
-  const url = new URL(v);
-  return url.protocol === 'https:' && !url.username && !url.password;
-}, '资源必须使用绝对 HTTPS URL');
-const at = z.iso.datetime({ offset: true });
-const personId = z.enum(['groom', 'bride']);
-const audience = z.enum(['couple', 'groom-parents', 'bride-parents']);
-const host = z.object({ label: text, name: text });
-export const photoSchema = z.object({
-  url: httpsUrlSchema,
-  width: z.number().int().positive(),
-  height: z.number().int().positive(),
-  alt: text,
-});
-const galleryPhotoSchema = photoSchema.partial({ width: true, height: true });
-const mediaSchema = z.object({ cover: photoSchema, groomAvatarUrl: httpsUrlSchema, brideAvatarUrl: httpsUrlSchema });
-const copySchema = z.object({
-  envelopeRoles: text.nullable(), heroTagline: text,
-  announcement: z.array(text).min(1), inviteLines: z.array(text).min(1),
-  countdownPrefix: text, countdownDone: text,
-  thanks: z.object({ title: text, message: text }),
-});
-const navigation = z.object({ provider: z.literal('amap'), keyword: text, city: text });
-const personOrder = z.array(z.object({ id: personId, label: text })).length(2)
-  .refine((people) => new Set(people.map((p) => p.id)).size === 2, '双方必须各出现一次');
-
-export const storedContentSchema = z.object({
-  audience,
-  groom: z.object({ name: text }), bride: z.object({ name: text }),
-  people: personOrder,
-  hosts: z.array(host).max(10), familyLabel: text.nullable(),
-  weddingAt: at, timezone: z.literal('Asia/Shanghai'), lunarText: text.nullable(),
-  events: z.array(z.object({
-    type: z.literal('banquet'), title: text,
-    receptionAt: at, startsAt: at, venue: text, address: text, navigation,
-  })).length(1),
-  copy: copySchema,
-  gallery: z.array(galleryPhotoSchema).max(200).default([]),
-  shareImage: photoSchema.optional(),
-  media: mediaSchema.optional(),
-  musicUrl: httpsUrlSchema.nullable().optional(),
-  legal: z.object({ icpNumber: text, owner: text, url: httpsUrlSchema }).nullable(),
-}).superRefine((value, ctx) => {
-  if (value.audience === 'bride-parents' && value.hosts.length) {
-    ctx.addIssue({ code: 'custom', path: ['hosts'], message: '女方父母版不公开父母姓名' });
-  }
-  if (value.audience === 'couple' && value.hosts.length) {
-    ctx.addIssue({ code: 'custom', path: ['hosts'], message: '新人版不展示父母署名' });
-  }
-  const expected = value.audience === 'bride-parents'
-    ? [['bride', '女儿'], ['groom', '女婿']]
-    : value.audience === 'groom-parents'
-      ? [['groom', '儿子'], ['bride', '儿媳']]
-      : [['groom', '新郎'], ['bride', '新娘']];
-  if (value.people.some((p, i) => p.id !== expected[i][0] || p.label !== expected[i][1])) {
-    ctx.addIssue({ code: 'custom', path: ['people'], message: '人物顺序或称呼与邀请人视角不符' });
-  }
-  const event = value.events[0];
-  const date = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: value.timezone }).format(new Date(iso));
-  if (date(event.startsAt) !== date(value.weddingAt) || date(event.receptionAt) !== date(value.weddingAt) || Date.parse(event.receptionAt) > Date.parse(event.startsAt)) {
-    ctx.addIssue({ code: 'custom', path: ['events'], message: '婚宴日期或迎宾/开席顺序不正确' });
-  }
-});
+// 兼容既有引用路径。
+export { albumSlugSchema, httpsUrlSchema, photoSchema } from './primitives.ts';
+export { slugSchema } from './slug.ts';
 
 export const templateOptionsSchema = z.object({
   opening: z.enum(['envelope', 'none']).default('envelope'),
@@ -78,38 +20,62 @@ export const templateOptionsSchema = z.object({
   showCalendar: z.boolean().default(false),
 }).strict();
 
+const eventView = z.object({
+  type: eventTypeSchema, title: text,
+  startsAt: at, receptionAt: at.nullable(), startsText: text, receptionText: text.nullable(),
+  venue: text, address: text, navigation: navigationSchema, note: text.nullable(),
+});
+
+/** 模板与 API 消费的统一视图（与存储格式解耦）。 */
 export const invitationDataSchema = z.object({
-  schemaVersion: z.literal(1), slug: generatedSlugSchema,
+  schemaVersion: z.literal(1), slug: slugSchema,
   albumSlug: albumSlugSchema.nullable(),
-  templateId: templateIdSchema, templateVersion: z.literal(1), audience,
-  people: z.array(z.object({ id: personId, name: text, label: text })).length(2),
-  hosts: z.array(host), hostSignature: text.nullable(), familyLabel: text.nullable(),
-  wedding: z.object({ at, timezone: z.literal('Asia/Shanghai'), dateText: text, weekdayText: text, lunarText: text.nullable() }),
-  banquet: z.object({ title: text, receptionAt: at, startsAt: at, receptionText: text, startsText: text, venue: text, address: text, navigation }),
-  copy: copySchema, gallery: z.array(galleryPhotoSchema), music: z.object({ url: httpsUrlSchema.nullable() }),
+  templateId: z.enum(TEMPLATE_KEYS), templateVersion: z.literal(1), audience: audienceSchema,
+  people: z.array(z.object({ id: personIdSchema, name: text, label: text })).length(2),
+  hosts: z.array(hostSchema), hostSignature: text.nullable(), familyLabel: text.nullable(),
+  wedding: z.object({ at, timezone: timezoneSchema, dateText: text, weekdayText: text, lunarText: text.nullable() }),
+  /** 主婚宴：第一条 banquet 日程，没有则取第一条日程。现有模板基于此渲染。 */
+  banquet: z.object({ title: text, receptionAt: at, startsAt: at, receptionText: text, startsText: text, venue: text, address: text, navigation: navigationSchema }),
+  /** 完整日程，供支持多日程的模板使用。 */
+  events: z.array(eventView).min(1),
+  copy: copySchema, gallery: z.array(galleryPhotoSchema), music: z.object({ url: mediaUrlSchema.nullable() }),
   media: mediaSchema.optional(),
   templateOptions: templateOptionsSchema,
   meta: z.object({ title: text, description: text, canonicalPath: text, image: photoSchema, noindex: z.boolean() }),
-  legal: z.object({ icpNumber: text, owner: text, url: httpsUrlSchema }).nullable(),
+  legal: legalSchema.nullable(),
 });
 
+/** 导入文件：接受 v2（旧 JSON）或 v3 内容，统一输出为 v3 与规范模板 key。 */
 export const importRecordSchema = z.object({
-  slug: generatedSlugSchema, templateId: templateIdSchema,
+  slug: slugSchema, templateId: z.string().min(1),
   albumSlug: albumSlugSchema.nullable().optional(),
-  templateVersion: z.literal(1), contentVersion: z.literal(2),
-  content: storedContentSchema, templateOptions: templateOptionsSchema,
+  templateVersion: z.literal(1), contentVersion: z.union([z.literal(2), z.literal(CURRENT_CONTENT_VERSION)]),
+  content: z.unknown(), templateOptions: templateOptionsSchema,
   shareTitle: text.nullable(), shareDescription: text.nullable(),
   shareImage: photoSchema, noindex: z.boolean(),
-}).superRefine((value, ctx) => {
+}).transform((value, ctx) => {
+  const parsed = value.contentVersion === 2
+    ? storedContentV2Schema.safeParse(value.content)
+    : invitationContentSchema.safeParse(value.content);
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) ctx.addIssue({ code: 'custom', path: ['content', ...issue.path], message: issue.message });
+    return z.NEVER;
+  }
+  const content = value.contentVersion === 2 ? upgradeContentV2(parsed.data as z.output<typeof storedContentV2Schema>) : parsed.data as z.output<typeof invitationContentSchema>;
+  const templateKey = resolveTemplateKey(value.templateId);
   const template = findTemplate(value.templateId);
-  if (!template || !(template.audiences as readonly string[]).includes(value.content.audience)) {
+  if (!templateKey || !template || !(template.audiences as readonly string[]).includes(content.audience)) {
     ctx.addIssue({ code: 'custom', path: ['templateId'], message: '模板与邀请人视角不匹配' });
+    return z.NEVER;
   }
-  if (value.templateOptions.showCalendar && !template?.showCalendar) {
+  if (value.templateOptions.showCalendar && !template.showCalendar) {
     ctx.addIssue({ code: 'custom', path: ['templateOptions', 'showCalendar'], message: '此模板不支持日历' });
+    return z.NEVER;
   }
+  return { ...value, templateId: templateKey, contentVersion: CURRENT_CONTENT_VERSION, content };
 });
 
 export type InvitationData = z.infer<typeof invitationDataSchema>;
-export type StoredContent = z.infer<typeof storedContentSchema>;
-export type ImportRecord = z.infer<typeof importRecordSchema>;
+export type ImportRecord = z.output<typeof importRecordSchema>;
+export type ImportRecordInput = z.input<typeof importRecordSchema>;
+export type { InvitationContent, StoredContentV2 } from './content-schema.ts';

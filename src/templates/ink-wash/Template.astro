@@ -1,0 +1,149 @@
+---
+import type { InvitationData } from '../../lib/content/invitation-schema';
+import { templateView } from '../../lib/content/template-view';
+import InvitationFrame from '../../components/shared/InvitationFrame.astro';
+import CountdownTimer from '../../components/shared/CountdownTimer';
+import Icon from '../../components/shared/Icon.astro';
+import InkCover from './components/InkCover';
+import './theme.css';
+
+const { data } = Astro.props as { data: InvitationData };
+const invitation = templateView(data);
+const navUrl = `https://uri.amap.com/search?keyword=${encodeURIComponent(invitation.amap.keyword)}&city=${encodeURIComponent(invitation.amap.city)}&callnative=1`;
+---
+
+<InvitationFrame data={data} theme="ink-theme">
+  {data.templateOptions.opening === 'envelope' && (
+    <InkCover slot="cover" people={data.people} dateText={invitation.dateText} client:load />
+  )}
+
+  <div class="iw-wrap">
+    {/* Hero */}
+    <section class="iw-section iw-hero">
+      <p class="iw-hero-top" data-entrance="">山河为证 · 岁月同心</p>
+      <div class="iw-hero-photo" data-entrance="">
+        <img src={invitation.cover.url} alt={invitation.cover.alt} width={invitation.cover.width} height={invitation.cover.height} fetchpriority="high" />
+      </div>
+      <h1 data-entrance="">
+        {invitation.groom.name}<i>·</i>{invitation.bride.name}
+      </h1>
+      <p class="iw-hero-date" data-entrance="">{invitation.dateText}</p>
+      <p class="iw-hero-lunar" data-entrance="">
+        {[invitation.lunarText, invitation.weekdayText].filter(Boolean).join(' · ')}
+      </p>
+      <a class="iw-scroll-hint" href="#iw-invite">向下阅览 ↓</a>
+
+      {/* 远山淡墨剪影 */}
+      <svg class="iw-mountain" viewBox="0 0 480 150" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 150 L0 95 Q80 42 165 82 T340 60 T480 92 L480 150 Z" fill="#6f6a60" />
+        <path d="M0 150 L0 112 Q120 70 230 105 T480 86 L480 150 Z" fill="#3a3732" />
+      </svg>
+    </section>
+
+    {/* 诚挚敬邀 */}
+    <section class="iw-section" id="iw-invite">
+      <div class="iw-head" data-reveal="">
+        <h2>嘉礼敬邀</h2>
+        <span>INVITATION</span>
+        <span class="iw-seal" aria-hidden="true">喜</span>
+      </div>
+      <div class="iw-card" data-reveal="">
+        {invitation.announcement.map((line) => <p>{line}</p>)}
+        {invitation.inviteLines.map((line) => <p class="whitespace-pre-line">{line}</p>)}
+      </div>
+    </section>
+
+    {/* 倒计时 */}
+    {data.templateOptions.showCountdown && (
+      <section class="iw-section">
+        <div class="iw-head" data-reveal="">
+          <h2>{invitation.countdownPrefix}</h2>
+          <span>COUNTDOWN</span>
+        </div>
+        <div data-reveal="">
+          <CountdownTimer
+            at={invitation.date}
+            initialNow={Date.now()}
+            prefix={invitation.countdownPrefix}
+            done={invitation.countdownDone}
+            theme="minimal"
+            dayLabel="日"
+            client:visible
+          />
+        </div>
+      </section>
+    )}
+
+    {/* 留影集 */}
+    {data.gallery.length > 0 && (
+      <section class="iw-section" aria-label="婚礼相册">
+        <div class="iw-head" data-reveal="">
+          <h2>良辰留影</h2>
+          <span>ALBUM</span>
+        </div>
+        <div class="iw-gallery" data-reveal="">
+          {data.gallery.map((photo, index) => (
+            <figure class="iw-frame">
+              <img src={photo.url} alt={photo.alt} loading="lazy" decoding="async" />
+              <figcaption>{photo.alt || `留影 · 其${index + 1}`}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {/* 佳期雅宴 */}
+    <section class="iw-section">
+      <div class="iw-head" data-reveal="">
+        <h2>佳期雅宴</h2>
+        <span>WHEN &amp; WHERE</span>
+      </div>
+      <div class="iw-card" data-reveal="">
+        <p class="iw-muted">{invitation.dateText} · {invitation.weekdayText}</p>
+        <h3 class="iw-venue-time">{invitation.banquet.reception} 迎宾 · {invitation.banquet.time} 开席</h3>
+        <p style="margin-top:12px;color:var(--iw-ink);font-weight:600">{invitation.banquet.venue}</p>
+        <p class="iw-muted">{invitation.banquet.address}</p>
+        <a class="iw-btn" href={navUrl} target="_blank" rel="noreferrer">
+          <Icon name="Navigation" size={16} aria-hidden="true" />
+          高德地图导航
+        </a>
+      </div>
+    </section>
+
+    {/* 仪程安排 */}
+    <section class="iw-section">
+      <div class="iw-head" data-reveal="">
+        <h2>仪程安排</h2>
+        <span>SCHEDULE</span>
+      </div>
+      <div class="iw-tl" data-reveal="">
+        {data.events.map((event) => (
+          <div class="iw-tl-item">
+            <b>{event.startsText}</b>
+            <span>{event.title}</span>
+            <p>{event.note || event.venue}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    {/* 致谢 */}
+    <section class="iw-section">
+      <div class="iw-head" data-reveal="">
+        <h2>{invitation.thanks.title}</h2>
+        <span>GRATITUDE</span>
+      </div>
+      <div class="iw-card" data-reveal="">
+        <p class="whitespace-pre-line">{invitation.thanks.message}</p>
+      </div>
+    </section>
+
+    <footer class="iw-footer">
+      <p class="iw-footer-stamp">永结同心</p>
+      <div class="iw-legal">
+        <span>© {invitation.date.slice(0, 4)} {invitation.icp?.owner ?? `${invitation.groom.name} & ${invitation.bride.name}`} · 婚礼请柬</span>
+        {invitation.icp && <a href={invitation.icp.href} target="_blank" rel="noopener noreferrer nofollow">{invitation.icp.number}</a>}
+      </div>
+    </footer>
+  </div>
+</InvitationFrame>

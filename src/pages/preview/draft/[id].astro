@@ -1,0 +1,79 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { canPreviewDraft } from '../../../lib/auth/draft-session';
+import { findInvitationById } from '../../../lib/repositories/invitations';
+import { getDraftInvitation } from '../../../lib/services/invitations';
+import { templateComponents } from '../../../templates/components';
+import { findTemplate } from '../../../templates/manifest';
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('X-Frame-Options', 'SAMEORIGIN');
+
+const rawId = Astro.params.id ?? '';
+const id = /^\d+$/.test(rawId) ? Number(rawId) : null;
+const row = id ? findInvitationById(id) : null;
+const token = Astro.url.searchParams.get('token');
+const allowed = row ? canPreviewDraft(Astro.cookies, row, token) : false;
+
+let data: Awaited<ReturnType<typeof getDraftInvitation>> | null = null;
+let failed = false;
+
+if (row && allowed) {
+  try {
+    data = await getDraftInvitation(row);
+    const openingParam = Astro.url.searchParams.get('opening');
+    if (openingParam === 'none' || openingParam === 'envelope') {
+      data = { ...data, templateOptions: { ...data.templateOptions, opening: openingParam } };
+    }
+  } catch (error) {
+    console.error('[draft-preview] Failed to build draft:', id, error);
+    failed = true;
+  }
+}
+
+if (!data) {
+  Astro.response.status = failed ? 500 : 404;
+}
+
+const template = data ? findTemplate(data.templateId) : null;
+const TemplateComponent = data ? templateComponents[data.templateId] : null;
+const showBanner = Astro.url.searchParams.get('banner') !== '0';
+---
+
+<Layout
+  title={data ? `[草稿预览] ${data.meta.title}` : failed ? '草稿加载失败' : '未找到草稿'}
+  noindex
+  meta={data?.meta}
+  coverImage={data?.media?.cover.url}
+  themeColor={template?.themeColor}
+  preloadFonts={template?.preloadFonts}
+>
+  {data && TemplateComponent ? (
+    <>
+      {showBanner && (
+        <div
+          role="status"
+          style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:999px;background:rgba(36,31,28,0.88);color:#faf7f2;font-size:12px;backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,0.22);white-space:nowrap;"
+        >
+          <span>草稿预览 · 仅创建者可见</span>
+          {row && (
+            <a href={`/editor/${row.id}`} style="color:#f0d78e;text-decoration:underline;text-underline-offset:3px;">
+              返回编辑
+            </a>
+          )}
+        </div>
+      )}
+      <TemplateComponent data={data} />
+    </>
+  ) : (
+    <main class="flex min-h-svh flex-col items-center justify-center bg-[#faf7f2] px-6 text-center text-[#2f2a26]">
+      <h1 class="font-serif-sc text-xl font-semibold">{failed ? '草稿暂时无法加载' : '未找到该草稿或无权预览'}</h1>
+      <p class="mt-2 max-w-sm text-sm text-[#6c5e54]">
+        {failed ? '草稿内容可能尚未填写完整，请返回编辑器检查。' : '草稿仅对创建者可见，请确认预览链接是否包含完整凭证。'}
+      </p>
+      <a href="/#collection" class="mt-6 rounded-full bg-primary px-6 py-2.5 text-sm text-cream hover:bg-primary-dark">
+        挑选请柬模板
+      </a>
+    </main>
+  )}
+</Layout>

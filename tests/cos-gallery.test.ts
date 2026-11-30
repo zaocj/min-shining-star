@@ -1,5 +1,4 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
+import { expect, test } from 'vitest';
 import { createCosGallery, type GalleryStorage } from '../src/lib/repositories/cos-gallery';
 
 const config = { secretId: 'test-id', secretKey: 'test-key', bucket: 'photos-1250000000', region: 'ap-guangzhou', publicBaseUrl: 'https://images.example.com/' };
@@ -19,12 +18,12 @@ test('COS paginates an exact slug prefix, filters files, sorts numerically and e
     },
   };
   const photos = await createCosGallery(config, storage)(slug);
-  assert.deepEqual(calls, [[prefix, undefined], [prefix, 'page-2']]);
-  assert.deepEqual(photos.slice(0, 3).map((photo) => photo.url.split('/').pop()), ['1.png', '2.png', '10.jpg']);
-  assert.equal(photos.length, 5);
-  assert.ok(photos.some((photo) => photo.url.endsWith('/%E7%85%A7%E7%89%87%20%233.PNG')));
-  assert.ok(photos.some((photo) => photo.url.endsWith('/nested/4.webp')));
-  assert.deepEqual(Object.keys(photos[0]).sort(), ['alt', 'url']);
+  expect(calls).toEqual([[prefix, undefined], [prefix, 'page-2']]);
+  expect(photos.slice(0, 3).map((photo) => photo.url.split('/').pop())).toEqual(['1.png', '2.png', '10.jpg']);
+  expect(photos.length).toBe(5);
+  expect(photos.some((photo) => photo.url.endsWith('/%E7%85%A7%E7%89%87%20%233.PNG'))).toBeTruthy();
+  expect(photos.some((photo) => photo.url.endsWith('/nested/4.webp'))).toBeTruthy();
+  expect(Object.keys(photos[0]).sort()).toEqual(['alt', 'url']);
 });
 
 test('cache deduplicates concurrent loads and refreshes the gallery after expiry', async () => {
@@ -33,12 +32,12 @@ test('cache deduplicates concurrent loads and refreshes the gallery after expiry
     async list() { listings++; return { Contents: [object(name)], IsTruncated: 'false' }; },
   }, () => time);
   const [a, b] = await Promise.all([gallery(slug), gallery(slug)]);
-  assert.deepEqual(a, b); assert.equal(listings, 1);
-  await gallery(slug); assert.equal(listings, 1);
-  time = 60_001; await gallery(slug); assert.equal(listings, 2);
+  expect(a).toEqual(b); expect(listings).toBe(1);
+  await gallery(slug); expect(listings).toBe(1);
+  time = 60_001; await gallery(slug); expect(listings).toBe(2);
   name = '2.png'; time += 60_001;
-  assert.ok((await gallery(slug))[0].url.endsWith('/2.png'));
-  await gallery('photodef456abc123'); assert.equal(listings, 4);
+  expect((await gallery(slug))[0].url.endsWith('/2.png')).toBeTruthy();
+  await gallery('photodef456abc123'); expect(listings).toBe(4);
 });
 
 test('empty folders stay empty; invalid slugs never reach COS', async () => {
@@ -46,9 +45,9 @@ test('empty folders stay empty; invalid slugs never reach COS', async () => {
   const gallery = createCosGallery(config, {
     async list() { calls++; return { Contents: [], IsTruncated: 'false' }; },
   });
-  assert.deepEqual(await gallery(slug), []);
-  for (const invalid of ['../secret', 's6jtlzuaybjru', `${slug}/other`, 'unknown', 'phoptabc123def456']) await assert.rejects(gallery(invalid));
-  assert.equal(calls, 1);
+  expect(await gallery(slug)).toEqual([]);
+  for (const invalid of ['../secret', 's6jtlzuaybjru', `${slug}/other`, 'unknown', 'phoptabc123def456']) await expect(gallery(invalid)).rejects.toThrow();
+  expect(calls).toBe(1);
 });
 
 test('COS errors are not cached or replaced with old photos; malformed pagination fails', async () => {
@@ -56,21 +55,21 @@ test('COS errors are not cached or replaced with old photos; malformed paginatio
   const gallery = createCosGallery(config, {
     async list() { if (calls++ === 0) throw new Error('AccessDenied'); return { Contents: [], IsTruncated: 'false' }; },
   });
-  await assert.rejects(gallery(slug), /AccessDenied/);
-  assert.deepEqual(await gallery(slug), []); assert.equal(calls, 2);
+  await expect(gallery(slug)).rejects.toThrow(/AccessDenied/);
+  expect(await gallery(slug)).toEqual([]); expect(calls).toBe(2);
   for (const NextMarker of [undefined, 'same']) {
     const broken = createCosGallery(config, {
       async list() { return { Contents: [], IsTruncated: 'true', NextMarker }; },
     });
-    await assert.rejects(broken(slug), /pagination marker/);
+    await expect(broken(slug)).rejects.toThrow(/pagination marker/);
   }
 });
 
 test('COS configuration requires credentials and a public HTTPS origin', () => {
   for (const field of ['secretId', 'secretKey', 'bucket', 'region'] as const) {
-    assert.throws(() => createCosGallery({ ...config, [field]: '' }), /configuration missing/);
+    expect(() => createCosGallery({ ...config, [field]: '' })).toThrow(/configuration missing/);
   }
   for (const publicBaseUrl of ['http://images.example.com', 'https://images.example.com/path', 'https://images.example.com/?token=x', 'https://user:pass@images.example.com']) {
-    assert.throws(() => createCosGallery({ ...config, publicBaseUrl }));
+    expect(() => createCosGallery({ ...config, publicBaseUrl })).toThrow();
   }
 });

@@ -1,5 +1,4 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
+import { expect, test } from 'vitest';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,19 +10,19 @@ test('Docker build reads map configuration with explicit environment overrides a
     writeFileSync(join(directory, '.env'), 'PUBLIC_AMAP_KEY=local-key\nPUBLIC_AMAP_SECURITY_CODE=local-code\nDATABASE_PATH=private.db\n');
     writeFileSync(join(directory, '.env.production'), 'PUBLIC_AMAP_KEY=production-key\n');
     const env = mapBuildEnvironment(directory, { PUBLIC_AMAP_SECURITY_CODE: 'environment-code' });
-    assert.equal(env.PUBLIC_AMAP_KEY, 'production-key');
-    assert.equal(env.PUBLIC_AMAP_SECURITY_CODE, 'environment-code');
-    assert.equal(env.DATABASE_PATH, undefined);
+    expect(env.PUBLIC_AMAP_KEY).toBe('production-key');
+    expect(env.PUBLIC_AMAP_SECURITY_CODE).toBe('environment-code');
+    expect(env.DATABASE_PATH).toBeUndefined();
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });
 
 test('Docker build refuses missing map values unless map is explicitly disabled', () => {
   const directory = mkdtempSync(join(tmpdir(), 'shining-star-build-env-'));
   try {
-    assert.throws(() => mapBuildEnvironment(directory, {}), /缺少高德配置/);
+    expect(() => mapBuildEnvironment(directory, {})).toThrow(/缺少高德配置/);
     writeFileSync(join(directory, '.env'), 'PUBLIC_AMAP_KEY=only-key\n');
-    assert.throws(() => mapBuildEnvironment(directory, {}), /缺少高德配置/);
+    expect(() => mapBuildEnvironment(directory, {})).toThrow(/缺少高德配置/);
     const env = mapBuildEnvironment(directory, {}, true);
-    assert.equal(env.PUBLIC_AMAP_KEY, ''); assert.equal(env.PUBLIC_AMAP_SECURITY_CODE, '');
+    expect(env.PUBLIC_AMAP_KEY).toBe(''); expect(env.PUBLIC_AMAP_SECURITY_CODE).toBe('');
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });

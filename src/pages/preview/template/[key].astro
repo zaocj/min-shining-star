@@ -1,0 +1,68 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import type { ImageMetadata } from 'astro';
+import veil from '../../../assets/gallery/veil.webp';
+import hands from '../../../assets/gallery/hands.webp';
+import garden from '../../../assets/gallery/garden.webp';
+import ceremony from '../../../assets/gallery/ceremony.webp';
+import groom from '../../../assets/gallery/groom.webp';
+import bride from '../../../assets/gallery/bride.webp';
+import { templateComponents } from '../../../templates/components';
+import { buildTemplateDemoData } from '../../../templates/demo';
+import { resolveTemplateKey, templates } from '../../../templates/manifest';
+
+const rawKey = Astro.params.key ?? '';
+const templateKey = resolveTemplateKey(rawKey);
+const template = templateKey ? templates[templateKey] : null;
+const TemplateComponent = templateKey ? templateComponents[templateKey] : null;
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('X-Frame-Options', 'SAMEORIGIN');
+
+if (!template || !TemplateComponent) {
+  Astro.response.status = 404;
+}
+
+const search = Astro.url.searchParams;
+const openingParam = search.get('opening');
+const opening = openingParam === 'none' ? 'none' : 'envelope';
+const autoScroll = search.get('autoScroll') === '1';
+const music = search.get('music') === '1';
+const audience = search.get('audience');
+
+const data = templateKey
+  ? buildTemplateDemoData(templateKey, { audience, opening, autoScroll, music })
+  : null;
+
+// Only the template showcase uses these bundled photos. Saved invitations use their own media.
+function photo(image: ImageMetadata, alt: string) {
+  return { url: image.src, width: image.width, height: image.height, alt };
+}
+if (data) {
+  const cover = photo(veil, '头纱下相拥的新人');
+  data.media = { cover, groomAvatarUrl: groom.src, brideAvatarUrl: bride.src };
+  data.gallery = [cover, photo(hands, '新人牵手'), photo(garden, '花园中的新人'), photo(ceremony, '户外婚礼')];
+  data.meta.image = cover;
+}
+---
+
+<Layout
+  title={template ? `${template.name} · 模板预览` : '未找到模板'}
+  noindex
+  meta={data?.meta}
+  coverImage={data?.media?.cover.url}
+  themeColor={template?.themeColor}
+  preloadFonts={template?.preloadFonts}
+>
+  {TemplateComponent && data ? (
+    <TemplateComponent data={data} />
+  ) : (
+    <main class="flex min-h-svh flex-col items-center justify-center bg-[#faf7f2] px-6 text-center text-[#2f2a26]">
+      <h1 class="font-serif-sc text-xl font-semibold">未找到该模板</h1>
+      <p class="mt-2 text-sm text-[#6c5e54]">请返回首页重新选择。</p>
+      <a href="/#collection" class="mt-6 rounded-full bg-primary px-6 py-2.5 text-sm text-cream hover:bg-primary-dark">
+        返回精选模板
+      </a>
+    </main>
+  )}
+</Layout>

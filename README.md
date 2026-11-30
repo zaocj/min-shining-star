@@ -88,6 +88,8 @@ COS_PUBLIC_BASE_URL=https://image.minvitation.site
 
 `COS_BUCKET` 必须包含 APPID 后缀，地域须与桶一致，`COS_PUBLIC_BASE_URL` 为指向这个桶的 HTTPS 公开媒体域名，只填域名、不带路径。这些配置在服务端运行时读取，不注入浏览器或镜像构建参数。服务端密钥只需要列举目标桶（`GetBucket`）的权限。图片由浏览器直接读取，需确保媒体域名允许访问；当前实现不生成私有图片签名 URL。
 
+当前桶的 CAM 策略使用 `cos:GetBucket`，资源为 `qcs::cos:ap-guangzhou:uid/1496496529:marry-image-1496496529/*`。这里 `uid` 填桶的 APPID。若通过 `string_like` 条件限制 `cos:prefix`，本项目目录应填 `usersphotos%2F*`（斜杠按请求参数编码），否则可能因条件不匹配返回 403。策略须绑定到生成该密钥的子用户。
+
 请柬 slug 与相册 slug 分开保存。`invitations.album_slug` 是 `photo` 加 12 位随机小写字母或数字，例如 `photoabc123def456`，API 返回为 `data.albumSlug`。多个请柬可以关联同一个相册。先迁移已有数据库，再为请柬分配相册：
 
 ```sh

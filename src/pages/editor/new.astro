@@ -1,0 +1,57 @@
+---
+import { SITE_URL } from 'astro:env/server';
+import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../../components/platform/SiteHeader.astro';
+import InvitationEditor from '../../components/editor/InvitationEditor';
+import { buildEditorDefaults } from '../../lib/content/editor-schema';
+import { getActiveUploadStorageMode } from '../../lib/services/uploads';
+import { COUPLE_TEMPLATE, DEFAULT_MUSIC, listTemplates, resolveTemplateKey } from '../../templates/manifest';
+
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const templateParam = Astro.url.searchParams.get('template');
+const resolvedKey = templateParam ? resolveTemplateKey(templateParam) : COUPLE_TEMPLATE;
+const audienceParam = Astro.url.searchParams.get('audience');
+
+if (templateParam && !resolvedKey) {
+  Astro.response.status = 404;
+}
+
+const initialState = resolvedKey ? buildEditorDefaults(resolvedKey, audienceParam) : null;
+const templatesInfo = listTemplates().map((t) => ({
+  key: t.key,
+  name: t.name,
+  subtitle: t.subtitle,
+  category: t.category,
+  themeColor: t.themeColor,
+  audiences: t.audiences,
+  showCalendar: t.showCalendar,
+}));
+const currentTemplateName = templatesInfo.find((t) => t.key === resolvedKey)?.name;
+const siteOrigin = SITE_URL.replace(/\/$/, '');
+const uploadStorageMode = getActiveUploadStorageMode();
+---
+
+<Layout title={currentTemplateName ? `新建请柬 · ${currentTemplateName}` : '未找到指定模板 · 拾光喜帖'} noindex>
+  {initialState ? (
+    <InvitationEditor
+      initialState={initialState}
+      templates={templatesInfo}
+      siteOrigin={siteOrigin}
+      defaultMusicUrl={DEFAULT_MUSIC}
+      uploadStorageMode={uploadStorageMode}
+      client:load
+    />
+  ) : (
+    <div class="flex min-h-svh flex-col bg-[#faf7f2] text-[#2f2a26]">
+      <SiteHeader active="editor" />
+      <main class="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-6 text-center">
+        <h1 class="font-serif-sc text-2xl font-semibold">未找到指定模板</h1>
+        <p class="mt-2 text-sm text-[#6c5e54]">请先在首页挑选一款请柬模板再开始编辑。</p>
+        <a href="/#collection" class="mt-6 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-cream hover:bg-primary-dark">
+          挑选请柬模板
+        </a>
+      </main>
+    </div>
+  )}
+</Layout>

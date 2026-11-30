@@ -1,0 +1,181 @@
+---
+import type { InvitationData } from '../../lib/content/invitation-schema';
+import { templateView } from '../../lib/content/template-view';
+import InvitationFrame from '../../components/shared/InvitationFrame.astro';
+import CountdownTimer from '../../components/shared/CountdownTimer';
+import Icon from '../../components/shared/Icon.astro';
+import ForestCover from './components/ForestCover';
+import './theme.css';
+
+const { data } = Astro.props as { data: InvitationData };
+const invitation = templateView(data);
+const navUrl = `https://uri.amap.com/search?keyword=${encodeURIComponent(invitation.amap.keyword)}&city=${encodeURIComponent(invitation.amap.city)}&callnative=1`;
+---
+
+<InvitationFrame data={data} theme="forest-theme">
+  {data.templateOptions.opening === 'envelope' && (
+    <ForestCover slot="cover" people={data.people} dateText={invitation.dateText} client:load />
+  )}
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="fg-sprig" viewBox="0 0 100 160">
+        <path d="M50 158C50 110 52 60 50 8" fill="none" stroke="#6b7a3a" stroke-width="3" stroke-linecap="round" />
+        <g fill="#7f8f47">
+          <ellipse cx="34" cy="122" rx="17" ry="7" transform="rotate(-35 34 122)" />
+          <ellipse cx="66" cy="104" rx="17" ry="7" transform="rotate(35 66 104)" />
+          <ellipse cx="33" cy="82" rx="16" ry="6.5" transform="rotate(-35 33 82)" />
+          <ellipse cx="67" cy="62" rx="15" ry="6" transform="rotate(35 67 62)" />
+          <ellipse cx="38" cy="40" rx="13" ry="5.5" transform="rotate(-35 38 40)" />
+          <ellipse cx="50" cy="12" rx="6" ry="12" />
+        </g>
+      </symbol>
+      <symbol id="fg-lav" viewBox="0 0 60 160">
+        <path d="M30 158V40" stroke="#7f8f47" stroke-width="3" stroke-linecap="round" />
+        <g fill="#a58aa8">
+          <ellipse cx="30" cy="14" rx="5" ry="9" />
+          <ellipse cx="22" cy="28" rx="5" ry="9" transform="rotate(-20 22 28)" />
+          <ellipse cx="38" cy="28" rx="5" ry="9" transform="rotate(20 38 28)" />
+          <ellipse cx="22" cy="46" rx="5" ry="9" transform="rotate(-20 22 46)" />
+          <ellipse cx="38" cy="46" rx="5" ry="9" transform="rotate(20 38 46)" />
+          <ellipse cx="30" cy="38" rx="5" ry="9" />
+        </g>
+      </symbol>
+      <symbol id="fg-bloom" viewBox="0 0 100 160">
+        <path d="M50 158C48 120 52 90 50 56" fill="none" stroke="#8a6f45" stroke-width="3" stroke-linecap="round" />
+        <ellipse cx="68" cy="112" rx="14" ry="6" fill="#7f8f47" transform="rotate(35 68 112)" />
+        <g fill="#e0b9a5" stroke="#c98f7a" stroke-width="1.5">
+          <ellipse cx="50" cy="26" rx="9" ry="17" />
+          <ellipse cx="50" cy="26" rx="9" ry="17" transform="rotate(45 50 44)" />
+          <ellipse cx="50" cy="26" rx="9" ry="17" transform="rotate(90 50 44)" />
+          <ellipse cx="50" cy="26" rx="9" ry="17" transform="rotate(135 50 44)" />
+          <ellipse cx="50" cy="26" rx="9" ry="17" transform="rotate(180 50 44)" />
+          <ellipse cx="50" cy="26" rx="9" ry="17" transform="rotate(225 50 44)" />
+          <ellipse cx="50" cy="26" rx="9" ry="17" transform="rotate(270 50 44)" />
+          <ellipse cx="50" cy="26" rx="9" ry="17" transform="rotate(315 50 44)" />
+        </g>
+        <circle cx="50" cy="44" r="9" fill="#8a5a3a" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="fg-wrap">
+    {/* Hero */}
+    <section class="fg-section fg-hero">
+      <svg class="fg-dec" style="left:-8px;top:30px;width:84px;height:136px;--r2:5deg" aria-hidden="true"><use href="#fg-sprig" /></svg>
+      <svg class="fg-dec" style="right:8px;top:16px;width:50px;height:136px;--r2:-5deg;animation-delay:-2s" aria-hidden="true"><use href="#fg-lav" /></svg>
+      <svg class="fg-dec" style="right:-6px;bottom:76px;width:78px;height:126px;--r2:-4deg;animation-delay:-3s" aria-hidden="true"><use href="#fg-bloom" /></svg>
+      <svg class="fg-dec" style="left:10px;bottom:72px;width:46px;height:120px;--r2:4deg;animation-delay:-1s" aria-hidden="true"><use href="#fg-lav" /></svg>
+
+      <div class="fg-hero-sm" data-entrance="">we&apos;re getting married</div>
+      <div class="fg-hero-cover" data-entrance="">
+        <img src={invitation.cover.url} alt={invitation.cover.alt} width={invitation.cover.width} height={invitation.cover.height} fetchpriority="high" />
+      </div>
+      <h1 data-entrance="">
+        {invitation.groom.name}<i>&amp;</i>{invitation.bride.name}
+      </h1>
+      <div class="fg-hero-dt" data-entrance="">{invitation.dateText}</div>
+      <div class="fg-hero-sub" data-entrance="">
+        {[invitation.weekdayText, invitation.lunarText].filter(Boolean).join(' · ')}
+      </div>
+      <a class="fg-scroll" href="#fg-invite">向下滑动 ↓</a>
+    </section>
+
+    {/* 诚挚邀请 */}
+    <section class="fg-section fg-kraft" id="fg-invite">
+      <h2 class="fg-heading" data-reveal="">诚挚邀请</h2>
+      <span class="fg-en" data-reveal="">invitation</span>
+      <div class="fg-card" data-reveal="">
+        {invitation.announcement.map((line) => <p>{line}</p>)}
+        {invitation.inviteLines.map((line) => <p class="whitespace-pre-line">{line}</p>)}
+      </div>
+    </section>
+
+    {/* 倒计时 */}
+    {data.templateOptions.showCountdown && (
+      <section class="fg-section">
+        <h2 class="fg-heading" data-reveal="">{invitation.countdownPrefix}</h2>
+        <span class="fg-en" data-reveal="">countdown</span>
+        <div data-reveal="">
+          <CountdownTimer
+            at={invitation.date}
+            initialNow={Date.now()}
+            prefix={invitation.countdownPrefix}
+            done={invitation.countdownDone}
+            theme="minimal"
+            client:visible
+          />
+        </div>
+      </section>
+    )}
+
+    {/* 拍立得相册 */}
+    {data.gallery.length > 0 && (
+      <section class="fg-section fg-kraft" aria-label="婚礼相册">
+        <h2 class="fg-heading" data-reveal="">我们的时光</h2>
+        <span class="fg-en" data-reveal="">our moments</span>
+        <div class="fg-grid" data-reveal="">
+          {data.gallery.map((photo, index) => (
+            <figure class="fg-po">
+              <div class="fg-pic">
+                <img src={photo.url} alt={photo.alt} loading="lazy" decoding="async" />
+              </div>
+              <em>{photo.alt || `Moment 0${index + 1}`}</em>
+            </figure>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {/* 时间与地点 */}
+    <section class="fg-section">
+      <h2 class="fg-heading" data-reveal="">时间与地点</h2>
+      <span class="fg-en" data-reveal="">when &amp; where</span>
+      <div class="fg-card" data-reveal="">
+        <p class="fg-muted">{invitation.dateText} · {invitation.weekdayText}</p>
+        <h3 class="fg-info-time">{invitation.banquet.reception} 迎宾 · {invitation.banquet.time} 开席</h3>
+        <p style="margin-top:12px;font-weight:600">{invitation.banquet.venue}</p>
+        <p class="fg-muted">{invitation.banquet.address}</p>
+        <a class="fg-btn" href={navUrl} target="_blank" rel="noreferrer">
+          <Icon name="Navigation" size={16} aria-hidden="true" />
+          高德地图导航
+        </a>
+      </div>
+    </section>
+
+    {/* 当天流程 */}
+    <section class="fg-section fg-kraft">
+      <h2 class="fg-heading" data-reveal="">当天流程</h2>
+      <span class="fg-en" data-reveal="">schedule</span>
+      <div class="fg-tl" data-reveal="">
+        {data.events.map((event) => (
+          <div class="fg-tl-item">
+            <b>{event.startsText}</b>
+            <span>{event.title}</span>
+            <p>{event.note || event.venue}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    {/* 致谢 */}
+    <section class="fg-section">
+      <h2 class="fg-heading" data-reveal="">{invitation.thanks.title}</h2>
+      <span class="fg-en" data-reveal="">with gratitude</span>
+      <div class="fg-card" data-reveal="">
+        <p class="whitespace-pre-line">{invitation.thanks.message}</p>
+        <p style="margin-top:14px;color:var(--fg-wood);letter-spacing:0.2em">
+          — {invitation.groom.name} &amp; {invitation.bride.name} —
+        </p>
+      </div>
+    </section>
+
+    <footer class="fg-footer">
+      <div class="fg-footer-en">forever &amp; always</div>
+      <div class="fg-legal">
+        <span>© {invitation.date.slice(0, 4)} {invitation.icp?.owner ?? `${invitation.groom.name} & ${invitation.bride.name}`} · 婚礼请柬</span>
+        {invitation.icp && <a href={invitation.icp.href} target="_blank" rel="noopener noreferrer nofollow">{invitation.icp.number}</a>}
+      </div>
+    </footer>
+  </div>
+</InvitationFrame>
